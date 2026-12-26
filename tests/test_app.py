@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from src.app import ClimateRagAppService, format_evidence_cards, is_likely_non_english
+from src.app import (ClimateRagAppService, build_settings_signature, format_evidence_cards,
+                     is_likely_non_english, is_result_stale)
 from src.rag import OllamaError, prepare_context_docs
 from src.retrieval import SearchResult
 
@@ -54,6 +55,17 @@ def make_service(result, llm=None):
 def test_language():
     assert not is_likely_non_english("The Earth is warming.")
     assert is_likely_non_english("地球正在暖化")
+
+
+def test_settings_signature_and_staleness():
+    settings = build_settings_signature("subset_main", "單一方法", "rrf", 5, True)
+    assert settings == ("subset_main", "單一方法", "rrf", 5, True)
+    assert not is_result_stale(settings, build_settings_signature("subset_main", "單一方法", "rrf", 5, True))
+    assert is_result_stale(None, settings)
+    for index, value in enumerate(("smoke", "三方法比較模式", "dense", 6, False)):
+        changed = list(settings)
+        changed[index] = value
+        assert is_result_stale(settings, build_settings_signature(*changed))
 
 
 def test_cards(result):

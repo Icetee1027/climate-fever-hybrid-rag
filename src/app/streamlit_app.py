@@ -176,7 +176,7 @@ def build_theme_css(dark: bool) -> str:
   [data-testid="stAppDeployButton"] {{ display: none !important; }}
   [data-testid="stMarkdownContainer"] {{ line-height: 1.65; }}
 
-  /* Form / inputs / buttons / tabs / expanders theming */
+  /* Form / inputs / selectboxes / dropdown popovers / buttons / tabs / expanders theming */
   [data-testid="stForm"] {{
     background: var(--cr-surface) !important;
     border: 1px solid var(--cr-border-strong) !important;
@@ -184,26 +184,70 @@ def build_theme_css(dark: bool) -> str:
     padding: 0.75rem 0.9rem !important;
     box-shadow: var(--cr-shadow);
   }}
-  [data-testid="stTextInput"] input,
-  [data-baseweb="select"] > div {{
+  [data-baseweb="input"], [data-baseweb="base-input"],
+  [data-testid="stTextInput"] input {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text) !important;
+    border-color: var(--cr-border-strong) !important;
+    -webkit-text-fill-color: var(--cr-text) !important;
+  }}
+  [data-testid="stTextInput"] input::placeholder {{
+    color: var(--cr-text-subtle) !important;
+    -webkit-text-fill-color: var(--cr-text-subtle) !important;
+  }}
+  /* Selectbox & BaseWeb dropdown menu */
+  [data-baseweb="select"] > div,
+  [data-baseweb="select"] > div > div {{
     background-color: var(--cr-surface-2) !important;
     color: var(--cr-text) !important;
     border-color: var(--cr-border-strong) !important;
   }}
-  [data-testid="stTextInput"] input::placeholder {{
-    color: var(--cr-text-subtle) !important;
+  [data-baseweb="select"] span,
+  [data-baseweb="select"] div,
+  [data-baseweb="select"] input {{
+    color: var(--cr-text) !important;
   }}
+  [data-baseweb="select"] svg {{
+    fill: var(--cr-text-muted) !important;
+    color: var(--cr-text-muted) !important;
+  }}
+  [data-baseweb="popover"],
+  [data-baseweb="popover"] > div,
+  [data-baseweb="menu"],
+  ul[role="listbox"] {{
+    background-color: var(--cr-surface) !important;
+    border-color: var(--cr-border-strong) !important;
+  }}
+  li[role="option"] {{
+    background-color: var(--cr-surface) !important;
+    color: var(--cr-text-body) !important;
+  }}
+  li[role="option"]:hover,
+  li[role="option"][aria-selected="true"] {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text) !important;
+  }}
+  /* Containers, expanders, code blocks */
   [data-testid="stVerticalBlockBorderWrapper"] {{
     background-color: var(--cr-surface);
     border-color: var(--cr-border) !important;
   }}
-  [data-testid="stExpander"] {{
-    background-color: var(--cr-surface);
+  [data-testid="stExpander"],
+  [data-testid="stExpander"] details {{
+    background-color: var(--cr-surface) !important;
     border-color: var(--cr-border) !important;
     border-radius: 10px;
   }}
-  [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {{
+  [data-testid="stExpander"] summary,
+  [data-testid="stExpander"] summary p,
+  [data-testid="stExpander"] summary svg {{
     color: var(--cr-text-body) !important;
+    fill: var(--cr-text-muted) !important;
+  }}
+  [data-testid="stCode"], [data-testid="stCode"] pre, [data-testid="stCode"] code {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text-body) !important;
+    border-color: var(--cr-border) !important;
   }}
   [data-testid="stTabs"] button[role="tab"] {{
     color: var(--cr-text-muted) !important;
@@ -211,25 +255,55 @@ def build_theme_css(dark: bool) -> str:
   [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
     color: var(--cr-accent) !important;
   }}
-  div.stButton > button[kind="secondary"],
-  [data-testid="stFormSubmitButton"] > button[kind="secondary"] {{
-    background-color: var(--cr-surface) !important;
-    color: var(--cr-text-body) !important;
+  /* Secondary buttons (example chips, Clear, etc.) — matches Streamlit 1.4x/1.5x stBaseButton-* */
+  button[data-testid="stBaseButton-secondary"],
+  button[data-testid="stBaseButton-secondaryFormSubmit"],
+  div.stButton > button:not([data-testid*="primary"]),
+  [data-testid="stFormSubmitButton"] > button:not([data-testid*="primary"]) {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text) !important;
     border: 1px solid var(--cr-border-strong) !important;
     border-radius: 10px !important;
     font-weight: 500;
   }}
-  div.stButton > button[kind="secondary"]:hover,
-  [data-testid="stFormSubmitButton"] > button[kind="secondary"]:hover {{
+  button[data-testid="stBaseButton-secondary"] p,
+  button[data-testid="stBaseButton-secondaryFormSubmit"] p,
+  div.stButton > button:not([data-testid*="primary"]) p,
+  [data-testid="stFormSubmitButton"] > button:not([data-testid*="primary"]) p {{
+    color: var(--cr-text) !important;
+  }}
+  button[data-testid="stBaseButton-secondary"]:hover,
+  button[data-testid="stBaseButton-secondaryFormSubmit"]:hover,
+  div.stButton > button:not([data-testid*="primary"]):hover,
+  [data-testid="stFormSubmitButton"] > button:not([data-testid*="primary"]):hover {{
+    background-color: var(--cr-surface) !important;
     border-color: var(--cr-accent) !important;
     color: var(--cr-accent) !important;
   }}
-  [data-testid="stFormSubmitButton"] > button[kind="primary"] {{
+  button[data-testid="stBaseButton-secondary"]:hover p,
+  button[data-testid="stBaseButton-secondaryFormSubmit"]:hover p,
+  div.stButton > button:not([data-testid*="primary"]):hover p,
+  [data-testid="stFormSubmitButton"] > button:not([data-testid*="primary"]):hover p {{
+    color: var(--cr-accent) !important;
+  }}
+  /* Primary submit button */
+  button[data-testid="stBaseButton-primary"],
+  button[data-testid="stBaseButton-primaryFormSubmit"] {{
     background-color: var(--cr-accent) !important;
     color: {v['accent_fg']} !important;
     border: none !important;
     border-radius: 10px !important;
     font-weight: 600;
+  }}
+  button[data-testid="stBaseButton-primary"] p,
+  button[data-testid="stBaseButton-primaryFormSubmit"] p {{
+    color: {v['accent_fg']} !important;
+  }}
+  /* Header collapse / toolbar icon visibility */
+  [data-testid="stHeader"] button, [data-testid="stHeader"] svg,
+  [data-testid="stSidebarCollapseButton"] svg {{
+    color: var(--cr-text-muted) !important;
+    fill: var(--cr-text-muted) !important;
   }}
   [data-testid="stMetric"] {{
     background: var(--cr-surface) !important;

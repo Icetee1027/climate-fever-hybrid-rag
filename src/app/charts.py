@@ -57,8 +57,8 @@ def build_latency_tradeoff_chart(summary):
         y=alt.Y('ndcg:Q', title='nDCG@10', scale=alt.Scale(domain=[0.18, 0.50])), color=_color(rows),
         tooltip=[alt.Tooltip('method:N', title='方法'), alt.Tooltip('latency:Q', title='延遲 (ms)', format='.1f'), alt.Tooltip('ndcg:Q', format='.3f'), alt.Tooltip('recall:Q', title='Recall@10', format='.3f')])
     chart = base.mark_circle(opacity=.85).encode(size=alt.Size('recall:Q', scale=alt.Scale(range=[100, 800]), legend=None))
-    offsets = {'tfidf': (14, 4, 'left'), 'dense': (-14, -16, 'right'),
-               'weighted_rrf': (14, -14, 'left'), 'rrf': (14, 16, 'left')}
+    offsets = {'tfidf': (16, 4, 'left'), 'dense': (-16, -12, 'right'),
+               'weighted_rrf': (0, -24, 'center'), 'rrf': (0, 26, 'center')}
     for method, (dx, dy, align) in offsets.items():
         chart += base.transform_filter(alt.datum.method == method).mark_text(dx=dx, dy=dy, align=align, fontSize=12).encode(text='label:N')
     return _style(chart.properties(title=alt.Title('速度與品質', subtitle='泡泡大小表示 Recall@10'), width=520, height=360))

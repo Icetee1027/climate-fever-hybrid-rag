@@ -69,7 +69,7 @@ class ClimateRagAppService:
             store_path = data_dir / "docstore.sqlite"
             if not store_path.is_file():
                 raise FileNotFoundError(f"Document store not found: {store_path}")
-            self.docstore = DocStore(store_path)
+            self.docstore = DocStore(store_path, check_same_thread=False)
             try:
                 tfidf = TfidfRetriever.load(index_dir / "tfidf", self.docstore)
                 dense = DenseRetriever.load(index_dir / "dense", self.docstore)
@@ -168,3 +168,92 @@ class ClimateRagAppService:
         cases = directory / "case_analysis.json"
         summary["case_analysis"] = json.loads(cases.read_text(encoding="utf-8")) if cases.is_file() else None
         return summary
+
+
+def make_text_preview(text: str, max_chars: int = 220) -> str:
+    """Make a compact, whitespace-normalized preview without changing the source."""
+    text = ' '.join(text.split())
+    return text if len(text) <= max_chars else text[:max(0, max_chars - 1)].rstrip() + '…'
+
+
+def format_settings_summary(settings_tuple: tuple) -> str:
+    subset, view, method, top_k, llm, reranker, stance = settings_tuple
+    mode = '三方法比較 (TF-IDF / Dense / RRF)' if view == '三方法比較模式' else f'單一方法 ({method})'
+    flag = lambda value: '開' if value else '關'
+    return (f'子集: {subset} / 模式: {mode} / Top-K: {top_k} / '
+            f'Reranker: {flag(reranker)} / 立場標示: {flag(stance)} / LLM: {flag(llm)}')
+
+
+def build_comparison_overview_rows(results: dict) -> tuple[list[dict], dict]:
+    rows, appearances = [], {}
+    for method, result in results.items():
+        ids = [card['doc_id'] for card in result.get('evidence_cards', [])]
+        for doc_id in set(ids):
+            appearances.setdefault(doc_id, []).append(method.upper())
+        citation = result.get('citation_check') or {}
+        rows.append({'方法': method.upper(), '狀態': result['status'],
+                     '檢索耗時 (ms)': round(result['retrieval_latency_ms'], 1),
+                     '生成耗時 (ms)': round(result['generation_latency_ms'], 1),
+                     '有效引用數': len(citation.get('valid_cited_ids', [])),
+                     '無效引用數': len(citation.get('invalid_cited_ids', [])),
+                     'Top-K 排名文件 IDs': ', '.join(ids) or '無'})
+    return rows, {doc_id: methods for doc_id, methods in appearances.items() if len(methods) > 1}
+
+
+def load_all_benchmark_tables(experiments_dir: Path) -> dict:
+    """Return flat display rows for the five benchmark sections."""
+    base = Path(experiments_dir)
+    def read(path):
+        return json.loads((base / path).read_text(encoding='utf-8'))
+    def flat(value, prefix=''):
+        out = {}
+        for key, v in value.items():
+            name = f'{prefix}.{key}' if prefix else key
+            if isinstance(v, dict):
+                out.update(flat(v, name))
+            elif isinstance(v, list):
+                out[name] = json.dumps(v, ensure_ascii=False) if v else ''
+            elif key.endswith('_bytes') and isinstance(v, (float, int)):
+                out[name[:-6] + '_MiB'] = round(v / 1048576, 4)
+            else:
+                out[name] = round(v, 4) if isinstance(v, float) else v
+        return out
+    summary = read('retrieval_eval_subset_main/summary.json')
+    core = []
+    for method, values in summary['quality'].items():
+        cost = summary['index_cost'].get(method, {})
+        latency = summary['latency']['methods'].get(method, {})
+        core.append(flat({'method': method, **values['metrics'],
+                          'build_time_sec': cost.get('build_time_sec'),
+                          'index_size_bytes': cost.get('index_size_bytes'),
+                          'cold_mean_ms': latency.get('cold', {}).get('mean_ms'),
+                          'warm_mean_ms': latency.get('warm', {}).get('mean_ms')}))
+    topk = read('topk_reranker_subset_main/topk_summary.json')
+    if isinstance(topk, dict):
+        topk = [{'split': split, 'method': method, 'k': k, **values}
+                for split, methods in topk.items() for method, ks in methods.items()
+                for k, values in ks.items()]
+    topk_rows = [flat({'evaluation': 'Top-K', **row}) for row in topk]
+    topk_rows += [flat({'evaluation': 'Reranker', **row}) for row in read('topk_reranker_subset_main/reranker_summary.json')]
+    alignment = read('stance_eval/alignment_report.json')
+    stance = [flat({'evaluation': 'alignment', **alignment})]
+    for name, evaluation in read('stance_eval/stance_metrics.json').items():
+        for label, metrics in evaluation['per_class'].items():
+            stance.append(flat({'evaluation': name, 'label': label, 'sample_count': evaluation['sample_count'],
+                                'macro_f1': evaluation['macro_f1'], 'weighted_f1': evaluation['weighted_f1'], **metrics}))
+    query_data = read('query_type_analysis/query_type_summary.json')
+    queries = [flat({'dimension': group['dimension'], 'bucket': group['bucket'], 'count': group['count'],
+                     'method': method, **metrics})
+               for group in query_data['groups'] for method, metrics in group['methods'].items()]
+    cases_path = base / 'retrieval_eval_subset_main/case_analysis.json'
+    if cases_path.is_file():
+        for category, cases in json.loads(cases_path.read_text(encoding='utf-8')).items():
+            for case in cases[:3]:
+                for method, values in case['methods'].items():
+                    queries.append(flat({'dimension': category, 'bucket': '案例', 'query': case['text'],
+                                         'method': method, **values['metrics']}))
+    rag = read('rag_eval_pilot/rag_eval_summary.json')
+    rag_rows = [flat({'method': method, 'num_queries': rag['num_queries'], **values})
+                for method, values in rag['modes'].items()]
+    return {'core': core, 'topk_reranker': topk_rows, 'stance_alignment': stance,
+            'query_types': queries, 'rag_pilot': rag_rows}

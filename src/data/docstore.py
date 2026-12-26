@@ -13,8 +13,8 @@ def join_title_text(title: str | None, text: str | None, separator: str = "\n\n"
 
 
 class DocStore:
-    def __init__(self, path: str | Path):
-        self.connection = sqlite3.connect(path)
+    def __init__(self, path: str | Path, *, check_same_thread: bool = True):
+        self.connection = sqlite3.connect(path, check_same_thread=check_same_thread)
         self.connection.execute("CREATE TABLE IF NOT EXISTS docs (doc_id TEXT PRIMARY KEY, title TEXT NOT NULL, text TEXT NOT NULL, full_text TEXT NOT NULL)")
         self.connection.commit()
 

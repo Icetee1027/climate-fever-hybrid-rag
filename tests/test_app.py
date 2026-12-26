@@ -153,3 +153,37 @@ def test_optional_models(result, monkeypatch):
     settings = build_settings_signature("smoke", "view", "rrf", 5, False)
     assert is_result_stale(settings, build_settings_signature("smoke", "view", "rrf", 5, False, True))
     assert is_result_stale(settings, build_settings_signature("smoke", "view", "rrf", 5, False, False, True))
+
+
+def test_preview_and_settings_summary():
+    from src.app import make_text_preview, format_settings_summary
+    assert make_text_preview('  hello\n world  ', 20) == 'hello world'
+    assert make_text_preview('abcdefgh', 5) == 'abcd…'
+    single = format_settings_summary(build_settings_signature('smoke', '單一方法', 'dense', 3, False, True, False))
+    assert all(part in single for part in ('smoke', 'dense', 'Top-K: 3', 'Reranker: 開', '立場標示: 關', 'LLM: 關'))
+    compare = format_settings_summary(build_settings_signature('subset_main', '三方法比較模式', 'rrf', 5, True, False, True))
+    assert '三方法比較 (TF-IDF / Dense / RRF)' in compare
+    assert '單一方法' not in compare and '方法: rrf' not in compare
+    assert 'Reranker: 關' in compare and '立場標示: 開' in compare and 'LLM: 開' in compare
+
+
+def test_comparison_overview_rows(result):
+    from src.app import build_comparison_overview_rows
+    service, _ = make_service([result])
+    outputs = service.run_comparison('q', ['tfidf', 'dense', 'rrf'], run_llm=True)
+    rows, overlap = build_comparison_overview_rows(outputs)
+    assert overlap == {'doc1': ['TFIDF', 'DENSE', 'RRF']}
+    assert rows[0]['有效引用數'] == 1 and rows[0]['無效引用數'] == 1
+    assert rows[0]['Top-K 排名文件 IDs'] == 'doc1'
+    assert all(key in rows[0] for key in ('方法', '狀態', '檢索耗時 (ms)', '生成耗時 (ms)'))
+
+
+def test_all_benchmark_tables():
+    from src.app import load_all_benchmark_tables
+    tables = load_all_benchmark_tables(ROOT / 'experiments')
+    assert set(tables) == {'core', 'topk_reranker', 'stance_alignment', 'query_types', 'rag_pilot'}
+    assert all(rows and all(not isinstance(value, (dict, list)) for row in rows for value in row.values())
+               for rows in tables.values())
+    assert any(row.get('index_size_MiB') for row in tables['core'])
+    assert any(row.get('evaluation') == 'Top-K' and row.get('split') == 'dev' for row in tables['topk_reranker'])
+    assert any(row.get('dimension') == 'dense_beats_tfidf' for row in tables['query_types'])

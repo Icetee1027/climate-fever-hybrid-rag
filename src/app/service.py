@@ -16,6 +16,14 @@ SCORE_NOTES = {
 }
 
 
+def build_settings_signature(subset: str, view: str, method: str, top_k: int, run_llm: bool) -> tuple:
+    return (subset, view, method, top_k, run_llm)
+
+
+def is_result_stale(last_settings: tuple | None, current_settings: tuple) -> bool:
+    return last_settings != current_settings
+
+
 def is_likely_non_english(query: str) -> bool:
     """Flag non-ASCII input; this is a heuristic, not language detection."""
     return not query.isascii()

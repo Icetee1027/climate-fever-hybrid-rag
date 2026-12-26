@@ -8,8 +8,9 @@ DISCLAIMER = "Programmatic citation check verifies only that cited IDs appear in
 def extract_cited_doc_ids(answer: str) -> list[str]:
     ids = []
     seen = set()
-    for match in re.finditer(r"\[([^\[\]\n]+)\]", answer):
-        for part in match.group(1).split(","):
+    pattern = r'''\[([^\[\]\n]+)\]|\bdoc_id\s*=\s*(["'])(.*?)\2'''
+    for match in re.finditer(pattern, answer):
+        for part in (match.group(1).split(",") if match.group(1) is not None else [match.group(3)]):
             identifier = part.strip()
             if identifier and identifier not in seen:
                 ids.append(identifier)

@@ -7,7 +7,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import streamlit as st
-from src.app import ClimateRagAppService, SCORE_NOTES, is_likely_non_english
+from src.app import (ClimateRagAppService, SCORE_NOTES, build_settings_signature,
+                     is_likely_non_english, is_result_stale)
 from src.config import load_config
 from src.rag import OllamaClient
 
@@ -104,6 +105,12 @@ def main():
             st.success("Ollama 已連線，模型可用")
     live, benchmark = st.tabs(["即時檢索與 RAG 展示", "基準實驗結果總覽"])
     with live:
+        current_settings = build_settings_signature(subset, view, method, top_k, run_llm)
+        if st.session_state.get("last_output") is not None and is_result_stale(
+                st.session_state.get("last_settings"), current_settings):
+            st.session_state.pop("last_output", None)
+            st.session_state.pop("last_settings", None)
+            st.info("設定已變更，舊結果已清除；請重新點擊「執行檢索」以套用目前設定。")
         st.caption("選擇範例或輸入英文主張。")
         cols = st.columns(3)
         for i, example in enumerate(EXAMPLES):
@@ -112,7 +119,7 @@ def main():
         query = st.text_input("英文氣候主張", key="query")
         if query and is_likely_non_english(query):
             st.warning("偵測到中文或非 ASCII 字元；資料集為英文，非英文查詢不受可靠支援，請使用英文。")
-        if st.button("開始檢索", type="primary"):
+        if st.button("執行檢索", type="primary"):
             if not query.strip():
                 st.warning("請輸入英文氣候主張。")
             else:
@@ -121,14 +128,22 @@ def main():
                         service = ClimateRagAppService(subset)
                         try:
                             modes = ["tfidf", "dense", "rrf"] if view == "三方法比較模式" else [method]
-                            st.session_state["results"] = service.run_comparison(query, modes, top_k, run_llm)
+                            output = service.run_comparison(query, modes, top_k, run_llm)
+                            st.session_state["last_output"] = output
+                            st.session_state["last_settings"] = current_settings
                         finally:
                             service.close()
                 except Exception as exc:
-                    st.session_state.pop("results", None)
+                    st.session_state.pop("last_output", None)
+                    st.session_state.pop("last_settings", None)
                     st.error(f"無法載入或執行檢索：{exc}")
-        for result in st.session_state.get("results", {}).values():
-            show_result(result)
+        output = st.session_state.get("last_output")
+        if output is not None:
+            saved_subset, saved_view, saved_method, saved_top_k, saved_run_llm = st.session_state["last_settings"]
+            st.caption(f"子集：{saved_subset} / 檢視模式：{saved_view} / 方法：{saved_method} / "
+                       f"Top-K：{saved_top_k} / LLM 開關：{'開啟' if saved_run_llm else '關閉'}")
+            for result in output.values():
+                show_result(result)
     with benchmark:
         show_benchmark()
 

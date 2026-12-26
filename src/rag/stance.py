@@ -25,6 +25,7 @@ class StanceJudgment:
     model_name: str
     is_model_prediction: bool = True
     text: str = ""
+    was_truncated: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -57,8 +58,12 @@ class TransformersNliBackend:
         import torch
 
         results = []
+        self.last_truncated = []
         for start in range(0, len(pairs), self.batch_size):
             batch = pairs[start:start + self.batch_size]
+            lengths = self.tokenizer([p for p, _ in batch], [h for _, h in batch],
+                                     padding=False, truncation=False)["input_ids"]
+            self.last_truncated.extend(len(ids) > self.max_length for ids in lengths)
             inputs = self.tokenizer([p for p, _ in batch], [h for _, h in batch], padding=True,
                                     truncation=True, max_length=self.max_length, return_tensors="pt")
             inputs = {key: value.to(self.device) for key, value in inputs.items()}
@@ -84,6 +89,7 @@ class StanceClassifier:
         scores = self._backend.predict_proba(pairs)
         if len(scores) != len(docs):
             raise ValueError("NLI backend returned a different number of predictions than inputs")
+        truncated = getattr(self._backend, "last_truncated", None)
         judgments = []
         for index, (doc, probabilities) in enumerate(zip(docs, scores), start=1):
             winner = max(NLI_TO_STANCE, key=lambda label: probabilities[label])
@@ -91,7 +97,8 @@ class StanceClassifier:
             reason = "NLI " + ", ".join(f"{name}={probabilities[name]:.2f}" for name in NLI_TO_STANCE)
             judgments.append(StanceJudgment(str(field(doc, "doc_id", "")), field(doc, "rank", index),
                                            label, LABEL_ZH[label], float(probabilities[winner]), reason,
-                                           self._backend.model_name, text=pairs[index - 1][0]))
+                                           self._backend.model_name, text=pairs[index - 1][0],
+                                           was_truncated=bool(truncated[index - 1]) if truncated is not None else False))
         return judgments
 
     def group_by_stance(self, judgments: list[StanceJudgment]) -> dict[str, dict[str, Any]]:

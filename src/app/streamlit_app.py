@@ -77,6 +77,8 @@ def show_details(result, compare=False):
                 for item in group['items']:
                     with st.container(border=True):
                         st.write(f"#{item['rank']} · {item['doc_id']} · 信心度 {item['confidence']:.2f}")
+                        if item.get("was_truncated"):
+                            st.caption("[NLI 輸入已截斷]")
                         st.caption(item['reason'])
                         with st.expander('展開完整原文'):
                             st.write(item['text'])

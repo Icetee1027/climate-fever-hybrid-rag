@@ -114,7 +114,7 @@ class TfidfRetriever(Retriever):
         ranked = sort_and_rank_results(scores, method=self.method_name, top_k=top_k)
         docs = self.docstore.get_ordered([result.doc_id for result in ranked])
         score_by_id = {result.doc_id: result.score for result in ranked}
-        return sort_and_rank_results([(doc.doc_id, score_by_id[doc.doc_id], doc.text, doc.title) for doc in docs],
+        return sort_and_rank_results([(doc.doc_id, score_by_id[doc.doc_id], doc.full_text, doc.title) for doc in docs],
                                      method=self.method_name, top_k=top_k)
 
 

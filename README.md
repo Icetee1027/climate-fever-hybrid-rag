@@ -182,12 +182,12 @@ PY
 
 來源：[rag_eval_summary.json](experiments/rag_eval_pilot/rag_eval_summary.json)。這是小樣本 pilot；`no_rag` 沒有檢索上下文，不能把其引用欄位解讀為與 RAG 模式相同的證據品質指標。
 
-| mode | n | status_counts | auto_citation_existence_rate | invalid_citation_count | truncation_rate | mean_latency_ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| no_rag | 6 | {"ok": 6} | 0.0 | 0 | 0.0 | 17660.66 |
-| tfidf | 6 | {"ok": 6} | 0.0 | 0 | 0.0 | 11525.53 |
-| dense | 6 | {"ok": 6} | 0.0 | 0 | 0.0 | 24077.9 |
-| rrf | 6 | {"ok": 6} | 0.0 | 0 | 0.0 | 18550.24 |
+| mode | n | status_counts | auto_citation_existence_rate | all_citations_in_context_rate | invalid_citation_count | truncation_rate | mean_latency_ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| no_rag | 6 | {"ok": 6} | 0.0 | 1.0 | 0 | 0.0 | 16539.29 |
+| tfidf | 6 | {"ok": 6} | 0.6666666666666666 | 1.0 | 0 | 0.3333333333333333 | 10679.19 |
+| dense | 6 | {"ok": 6} | 1.0 | 1.0 | 0 | 1.0 | 20852.96 |
+| rrf | 6 | {"ok": 6} | 1.0 | 1.0 | 0 | 0.8333333333333334 | 20689.46 |
 
 ## 限制與解讀
 
@@ -195,6 +195,7 @@ PY
 - **自行切分**：dev/test 是從官方 Climate-FEVER test split 自行切分的查詢，不是官方獨立 dev/test；dev 用於選參，test 用於評估。
 - **qrels 不完整**：未標註不代表不相關，基於現有 qrels 的 recall、nDCG 可能低估有用文件，也不能衡量所有有效證據。
 - **摘要與全文的粒度落差**：檢索語料是文章摘要，原始 stance gold 是全文中的證據句。`verbatim_in_abstract_eval` 只對 held-out 且經正規化比對後在對應摘要中找到的 gold 句評分；樣本很少且有選擇偏差。`sentence_level_gold_eval` 從頁面配對的 held-out 原始 gold 證據句抽樣，直接對句子做 NLI，句子不必出現在摘要；這衡量句子層級分類，不代表檢索摘要或端到端 stance 的表現。兩者不可互換；`DISPUTED` 是 claim 層標籤，沒有映射成三類 evidence 標籤。
+- **NLI 限制**：模型可能受僅依假設（hypothesis-only）的先驗偏差影響；QA-4 中 5 份無關文件有 2 份觀察到此現象。超過 512 tokens 的 NLI 輸入會被截斷，並以 `was_truncated` 及 `[NLI 輸入已截斷]` 標示。
 - **引用檢查**：程式只檢查答案所引用的 ID 是否存在於提供的上下文，並不判斷該段內容是否支持主張，也不能證明答案正確；沒有引用時不能把「無無效 ID」當作有證據。支持性和事實正確性須依人工評估指引查核。
 - **語言**：檢索模型與資料均以英文為主，僅支援英文檢索評估；繁體中文介面不代表已驗證中文或跨語言檢索。
 - **重現性**：資料集 revision、模型與 Python 套件未完整鎖版；生成結果、硬體時間及模型後端可能變動。pilot 結果不是人工事實正確率或引用支持率。

@@ -5,7 +5,7 @@ import pytest
 
 from src.rag.citation import extract_cited_doc_ids, validate_citations
 from src.rag.ollama_client import OllamaError
-from src.rag.pipeline import CSV_FIELDS, RagPipeline, RagResponse, run_rag_batch_eval, sample_test_queries
+from src.rag.pipeline import CSV_FIELDS, RagPipeline, RagResponse, run_rag_batch_eval, sample_test_queries, summarize_rag_eval_jsonl
 from src.rag.prompt import build_rag_prompt, prepare_context_docs
 from src.retrieval.base import SearchResult
 
@@ -111,6 +111,7 @@ def test_batch_resume_and_csv(tmp_path):
         writer.writerows(rows)
     summary = run_rag_batch_eval(queries, ["tfidf"], pipeline, jsonl, csv_path)
     assert len(client.calls) == 3 and summary["new_records"] == 1
+    assert json.loads((tmp_path / "rag_eval_summary.json").read_text())["modes"]["tfidf"]["auto_citation_existence_rate"] == 1.0
     assert len([json.loads(line) for line in jsonl.read_text().splitlines()]) == 3
     with csv_path.open(newline="") as f:
         reader = csv.DictReader(f)
@@ -118,3 +119,28 @@ def test_batch_resume_and_csv(tmp_path):
         rows = list(reader)
     assert len(rows) == 3 and rows[0]["rater_notes"] == "reviewed"
     assert sample_test_queries(queries, 2, 42) == sample_test_queries(queries, 2, 42)
+
+
+def test_complex_citation_ids():
+    comma = "Climate_change,_industry_and_society"
+    quoted = '"No_Flashlight":_Songs_of_the_Fulfilled_Night'
+    provided = [comma, "Climate_change", "Global_warming", quoted]
+    assert validate_citations(f"[{comma}]", provided)["valid_cited_ids"] == [comma]
+    check = validate_citations(f"[{comma}, Global_warming, FAKE_1] doc_id=\"{quoted}\" doc_id='Unknown'", provided)
+    assert check["valid_cited_ids"] == [comma, "Global_warming", quoted]
+    assert check["invalid_cited_ids"] == ["FAKE_1", "Unknown"]
+    assert extract_cited_doc_ids("[a, b]") == ["a", "b"]
+
+
+def test_nested_eval_summary(tmp_path):
+    rows = [
+        {"query_id": "1", "mode": "tfidf", "status": "ok", "citation_check": {"valid_cited_ids": ["A"], "invalid_cited_ids": ["fake"], "all_citations_in_context": False}, "context_meta": {"any_truncated": True}, "retrieval_latency_ms": 2, "generation_latency_ms": 5},
+        {"query_id": "2", "mode": "tfidf", "status": "model_error", "latency_ms": 3},
+        {"query_id": "1", "mode": "no_rag", "status": "ok", "latency_ms": 1},
+    ]
+    path, output = tmp_path / "results.jsonl", tmp_path / "summary.json"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    summary = summarize_rag_eval_jsonl(path, output, seed=42)
+    assert json.loads(output.read_text()) == summary
+    assert summary["modes"]["tfidf"] == {"n": 2, "status_counts": {"ok": 1, "model_error": 1}, "auto_citation_existence_rate": 1.0, "all_citations_in_context_rate": 0.0, "invalid_citation_count": 1, "truncation_rate": 0.5, "mean_latency_ms": 5.0}
+    assert summary["modes"]["no_rag"]["auto_citation_existence_rate"] == 0.0

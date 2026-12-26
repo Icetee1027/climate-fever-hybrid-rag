@@ -142,7 +142,7 @@ class DenseRetriever(Retriever):
         scores, positions = self.index.search(vector, self.index.ntotal)
         ids = [self.doc_ids[int(pos)] for pos in positions[0] if pos >= 0]
         docs = {doc.doc_id: doc for doc in self.docstore.get_ordered(ids)}
-        items = [(self.doc_ids[int(pos)], float(score), docs[self.doc_ids[int(pos)]].text,
+        items = [(self.doc_ids[int(pos)], float(score), docs[self.doc_ids[int(pos)]].full_text,
                   docs[self.doc_ids[int(pos)]].title)
                  for score, pos in zip(scores[0], positions[0]) if pos >= 0 and self.doc_ids[int(pos)] in docs]
         return sort_and_rank_results(items, method="dense", top_k=top_k)

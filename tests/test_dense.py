@@ -51,7 +51,7 @@ def test_prefixes_cosine_and_ties(setup_retriever):
     assert [r.doc_id for r in results] == ["a", "z"]
     assert [r.score for r in results] == pytest.approx([1, 1])
     assert [r.rank for r in results] == [1, 2]
-    assert results[0].text == "a text" and results[0].title == "A"
+    assert results[0].text == "beta" and results[0].title == "A"
     assert retriever.search("find", 3)[2].score == pytest.approx(1 / np.sqrt(2))
     assert retriever.search("find", 1)[0].doc_id == "a"
 
@@ -75,3 +75,10 @@ def test_save_load_and_stats(setup_retriever, tmp_path):
     assert stats["index_size_bytes"] == (path / "index.faiss").stat().st_size
     loaded = DenseRetriever.load(path, store, FakeEncoder())
     assert loaded.search("find", 3) == before
+
+
+def test_title_only_full_text(tmp_path):
+    with DocStore(tmp_path / "title.sqlite") as store:
+        store.insert_many([Document("title", "alpha", "", "alpha")])
+        retriever = DenseRetriever.build_from_docstore(store, {"dense": {"query_prefix": "Q:", "doc_prefix": "D:"}}, FakeEncoder())
+        assert retriever.search("find")[0].text == "alpha"

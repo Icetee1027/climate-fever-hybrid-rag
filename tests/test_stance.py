@@ -73,3 +73,54 @@ def test_metrics():
     assert metrics["per_class"][a]["f1"] == pytest.approx(2 / 3)
     assert metrics["macro_f1"] == pytest.approx((2 / 3 + 1 / 2) / 3)
     assert metrics["weighted_f1"] == pytest.approx((2 * 2 / 3 + 1 / 2) / 4)
+
+
+def test_truncation_propagation_and_legacy_backend():
+    docs = [{"text": "one"}, {"text": "two"}]
+    backend = FakeNliBackend()
+    assert [x.was_truncated for x in StanceClassifier(backend).classify_batch("claim", docs)] == [False, False]
+    backend.last_truncated = [False, True]
+    judgments = StanceClassifier(backend).classify_batch("claim", docs)
+    assert [x.to_dict()["was_truncated"] for x in judgments] == [False, True]
+
+
+def test_transformers_backend_detects_pair_truncation(monkeypatch):
+    import sys
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    class Tensor:
+        def __init__(self, rows):
+            self.rows = rows
+        def to(self, device):
+            return self
+        def cpu(self):
+            return self
+        def tolist(self):
+            return self.rows
+        def __len__(self):
+            return len(self.rows)
+
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(
+        no_grad=nullcontext, softmax=lambda logits, dim: logits))
+    from src.rag.stance import TransformersNliBackend
+
+    class Tokenizer:
+        def __call__(self, premises, hypotheses, **kwargs):
+            ids = [[0] * (len(p.split()) + len(h.split()) + 3) for p, h in zip(premises, hypotheses)]
+            if not kwargs["truncation"]:
+                return {"input_ids": ids}
+            return {"input_ids": Tensor(ids)}
+
+    class Model:
+        def __call__(self, **inputs):
+            return type("Output", (), {"logits": Tensor([[1 / 3] * 3 for _ in range(len(inputs["input_ids"]))])})()
+
+    backend = TransformersNliBackend.__new__(TransformersNliBackend)
+    backend.tokenizer, backend.model = Tokenizer(), Model()
+    backend.max_length, backend.batch_size, backend.device = 6, 1, "cpu"
+    backend.label_indices = {"entailment": 0, "contradiction": 1, "neutral": 2}
+    assert len(backend.predict_proba([("one", "claim"), ("one two three", "claim")])) == 2
+    assert backend.last_truncated == [False, True]
+    backend.predict_proba([("one", "claim")])
+    assert backend.last_truncated == [False]

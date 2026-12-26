@@ -34,7 +34,7 @@ def test_hand_calculated_scores_and_order(corpus):
     for result in results:
         assert result.score == pytest.approx(expected[result.doc_id], abs=1e-12)
         assert result.rank == results.index(result) + 1
-        assert result.text == corpus.get(result.doc_id).text
+        assert result.text == corpus.get(result.doc_id).full_text
         assert result.title == corpus.get(result.doc_id).title
         assert result.method == "tfidf"
 
@@ -93,3 +93,11 @@ def test_tie_break_by_doc_id(tmp_path):
         results = TfidfRetriever.build_from_docstore(store, {}).search("same")
         assert [result.doc_id for result in results] == ["a", "z"]
         assert results[0].score == results[1].score
+
+
+def test_title_only_full_text(tmp_path):
+    with DocStore(tmp_path / "title.sqlite") as store:
+        store.insert_many([Document("title", "Climate", "", "Climate"),
+                           Document("other", "Weather", "", "Weather")])
+        result = TfidfRetriever.build_from_docstore(store, {}).search("climate")[0]
+        assert result.text == "Climate"

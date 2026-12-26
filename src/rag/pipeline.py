@@ -98,6 +98,40 @@ def _csv_row(record: dict) -> dict:
             "acknowledges_insufficient_evidence": "", "rater_notes": ""}
 
 
+def summarize_rag_eval_jsonl(jsonl_path: str | Path, summary_json_path: str | Path | None = None,
+                             seed: int | None = None) -> dict:
+    """Summarize persisted evaluation records, including nested citation checks."""
+    with Path(jsonl_path).open(encoding="utf-8") as stream:
+        records = [json.loads(line) for line in stream if line.strip()]
+    modes = {}
+    for mode in dict.fromkeys(row["mode"] for row in records):
+        rows = [row for row in records if row["mode"] == mode]
+        ok = [row for row in rows if row.get("status") == "ok"]
+        counts = {}
+        for row in rows:
+            status = row.get("status")
+            counts[status] = counts.get(status, 0) + 1
+        modes[mode] = {
+            "n": len(rows), "status_counts": counts,
+            "auto_citation_existence_rate": (sum(bool((row.get("citation_check") or {}).get("valid_cited_ids"))
+                                                 for row in ok) / len(ok) if ok and mode != "no_rag" else 0.0),
+            "all_citations_in_context_rate": (sum(bool((row.get("citation_check") or {}).get("all_citations_in_context", True))
+                                                  for row in ok) / len(ok) if ok else 0.0),
+            "invalid_citation_count": sum(len((row.get("citation_check") or {}).get("invalid_cited_ids", [])) for row in rows),
+            "truncation_rate": sum(bool(row.get("truncated") or (row.get("context_meta") or {}).get("any_truncated"))
+                                   for row in rows) / len(rows),
+            "mean_latency_ms": round(sum(row.get("latency_ms", row.get("retrieval_latency_ms", 0.0) +
+                                               row.get("generation_latency_ms", 0.0)) for row in rows) / len(rows), 2),
+        }
+    summary = {"num_queries": len({str(row["query_id"]) for row in records if "query_id" in row}),
+               "seed": seed, "modes": modes}
+    if summary_json_path is not None:
+        path = Path(summary_json_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
 def run_rag_batch_eval(queries: list[dict], modes: list[str], pipeline: RagPipeline,
                        output_jsonl: str | Path, output_csv: str | Path, top_k: int = 5) -> dict:
     jsonl_path, csv_path = Path(output_jsonl), Path(output_csv)
@@ -134,6 +168,7 @@ def run_rag_batch_eval(queries: list[dict], modes: list[str], pipeline: RagPipel
             for field in CSV_FIELDS[-4:]:
                 row[field] = previous.get(field, "")
             writer.writerow(row)
+    summarize_rag_eval_jsonl(jsonl_path, jsonl_path.parent / "rag_eval_summary.json")
     return {"total_records": len(records), "new_records": added, "skipped_records": len(queries) * len(modes) - added}
 
 

@@ -8,39 +8,43 @@
         "ok": 6
       },
       "auto_citation_existence_rate": 0.0,
+      "all_citations_in_context_rate": 1.0,
       "invalid_citation_count": 0,
       "truncation_rate": 0.0,
-      "mean_latency_ms": 17660.66
+      "mean_latency_ms": 16539.29
     },
     "tfidf": {
       "n": 6,
       "status_counts": {
         "ok": 6
       },
-      "auto_citation_existence_rate": 0.0,
+      "auto_citation_existence_rate": 0.6666666666666666,
+      "all_citations_in_context_rate": 1.0,
       "invalid_citation_count": 0,
-      "truncation_rate": 0.0,
-      "mean_latency_ms": 11525.53
+      "truncation_rate": 0.3333333333333333,
+      "mean_latency_ms": 10679.19
     },
     "dense": {
       "n": 6,
       "status_counts": {
         "ok": 6
       },
-      "auto_citation_existence_rate": 0.0,
+      "auto_citation_existence_rate": 1.0,
+      "all_citations_in_context_rate": 1.0,
       "invalid_citation_count": 0,
-      "truncation_rate": 0.0,
-      "mean_latency_ms": 24077.9
+      "truncation_rate": 1.0,
+      "mean_latency_ms": 20852.96
     },
     "rrf": {
       "n": 6,
       "status_counts": {
         "ok": 6
       },
-      "auto_citation_existence_rate": 0.0,
+      "auto_citation_existence_rate": 1.0,
+      "all_citations_in_context_rate": 1.0,
       "invalid_citation_count": 0,
-      "truncation_rate": 0.0,
-      "mean_latency_ms": 18550.24
+      "truncation_rate": 0.8333333333333334,
+      "mean_latency_ms": 20689.46
     }
   }
 }

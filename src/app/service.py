@@ -1,7 +1,9 @@
 """UI-independent adapters for retrieval, RAG and benchmark results."""
 from pathlib import Path
+import html
 import json
 import inspect
+import re
 import time
 
 from src.config import load_config
@@ -299,3 +301,34 @@ def format_benchmark_display_tables(experiments_dir: Path) -> dict:
             if isinstance(value, float): return f'{value:.4f}'
         return value
     return {'raw': raw, **{name: [{k: formatted(k, v) for k, v in row.items()} for row in rows] for name, rows in tables.items()}}
+
+
+def highlight_inline_citations(answer: str, citation_check: dict | None) -> str:
+    """Escape answer text to safe HTML and highlight bracketed valid/invalid citation IDs as pills."""
+    if not answer:
+        return ""
+    valid = set((citation_check or {}).get("valid_cited_ids", []))
+    invalid = set((citation_check or {}).get("invalid_cited_ids", []))
+    safe = html.escape(answer)
+    if not valid and not invalid:
+        return safe.replace("\n", "<br>")
+    targets = sorted(valid | invalid, key=len, reverse=True)
+    escaped_map = {html.escape(doc_id): ("valid" if doc_id in valid else "invalid") for doc_id in targets}
+    if escaped_map:
+        pattern = re.compile(r"\[([^\[\]]+)\]")
+        def _replace(match):
+            inner = match.group(1)
+            stripped = inner.strip()
+            if stripped in escaped_map:
+                cls = escaped_map[stripped]
+                return f'<span class="cite-pill {cls}">[{stripped}]</span>'
+            # Check if multi-citation bracket contains known escaped IDs
+            out = inner
+            replaced_any = False
+            for esc_id, cls in escaped_map.items():
+                if esc_id in out:
+                    out = out.replace(esc_id, f'<span class="cite-pill {cls}">{esc_id}</span>')
+                    replaced_any = True
+            return f"[{out}]" if replaced_any else match.group(0)
+        safe = pattern.sub(_replace, safe)
+    return safe.replace("\n", "<br>")

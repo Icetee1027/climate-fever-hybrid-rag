@@ -214,3 +214,14 @@ def test_weighted_retriever_works_with_pipeline(result, run_llm):
     assert weighted.calls and not rrf.calls
     assert service.retrievers['rrf'].retriever is rrf
     assert output['evidence_cards'][0]['provided_text'] == 'abcdefghij'
+
+
+def test_highlight_inline_citations():
+    from src.app import highlight_inline_citations
+    html_out = highlight_inline_citations(
+        'Warming is real [Global_warming] and <script>x</script> [Fake_ID].',
+        {'valid_cited_ids': ['Global_warming'], 'invalid_cited_ids': ['Fake_ID']},
+    )
+    assert '<span class="cite-pill valid">[Global_warming]</span>' in html_out
+    assert '<span class="cite-pill invalid">[Fake_ID]</span>' in html_out
+    assert '&lt;script&gt;x&lt;/script&gt;' in html_out

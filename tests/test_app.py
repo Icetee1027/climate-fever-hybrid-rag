@@ -187,3 +187,30 @@ def test_all_benchmark_tables():
     assert any(row.get('index_size_MiB') for row in tables['core'])
     assert any(row.get('evaluation') == 'Top-K' and row.get('split') == 'dev' for row in tables['topk_reranker'])
     assert any(row.get('dimension') == 'dense_beats_tfidf' for row in tables['query_types'])
+
+
+def test_formatted_benchmark_display():
+    from src.app import format_benchmark_display_tables
+    result = format_benchmark_display_tables(ROOT / 'experiments')
+    assert result['raw']['stance_metrics']['sentence_level_gold_eval']['sample_count'] == 300
+    assert result['raw']['alignment_report']['page_match_rate'] == 1.0
+    assert any('MiB' in str(v) for row in result['core'] for v in row.values())
+
+
+def test_streamlit_render():
+    from streamlit.testing.v1 import AppTest
+    app = AppTest.from_file(str(ROOT / 'src/app/streamlit_app.py'), default_timeout=30).run()
+    assert not app.exception
+
+
+@pytest.mark.parametrize('run_llm', [False, True])
+def test_weighted_retriever_works_with_pipeline(result, run_llm):
+    weighted = FakeRetriever([result])
+    rrf = FakeRetriever([])
+    service = ClimateRagAppService(retrievers={'rrf': rrf, 'weighted_rrf': weighted},
+                                   llm_client=FakeLLM(), config={'rag': {}})
+    output = service.run_query('climate', 'weighted_rrf', run_llm=run_llm)
+    assert output['mode'] == 'weighted_rrf'
+    assert weighted.calls and not rrf.calls
+    assert service.retrievers['rrf'].retriever is rrf
+    assert output['evidence_cards'][0]['provided_text'] == 'abcdefghij'

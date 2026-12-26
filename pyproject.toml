@@ -11,6 +11,7 @@ dependencies = [
     "requests",
     "pytest",
     "streamlit",
+    "vl-convert-python",
     "faiss-cpu",
     "torch",
     "sentence-transformers",

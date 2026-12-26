@@ -1,0 +1,3 @@
+subset_name: "smoke"
+target_corpus_size: 2000
+max_queries: 30

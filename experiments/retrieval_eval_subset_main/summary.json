@@ -50,8 +50,8 @@
       "max_queries": null
     },
     "split": "test",
-    "data_dir": "/Users/ipad/.gemini/antigravity/scratch/climate-rag/data/subset_main",
-    "index_dir": "/Users/ipad/.gemini/antigravity/scratch/climate-rag/indexes/subset_main",
+    "data_dir": "data/subset_main",
+    "index_dir": "indexes/subset_main",
     "rrf_tuning_file": "experiments/rrf_dev_tuning.json",
     "candidate_n": 200,
     "rrf_c": 20,

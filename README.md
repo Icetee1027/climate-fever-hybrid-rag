@@ -31,7 +31,8 @@
    - 確認 Ollama 服務已啟動（必要時執行 ollama serve），並確認 llama3.1:8b 已下載（若無則執行 ollama pull llama3.1:8b）。
 
 3. 準備資料與索引（優先用方案 A，沒有壓縮包再走方案 B）：
-   - 方案 A（快，約 1 分鐘）：若根目錄已有 climate-rag-subset_main-assets.tar.gz，或我有提供 Release 下載連結，請下載後在根目錄執行：
+   - 方案 A（快，約 1 分鐘）：若根目錄尚未有 climate-rag-subset_main-assets.tar.gz，直接從 GitHub Release v1.0.0 下載並解壓：
+     curl -L -o climate-rag-subset_main-assets.tar.gz https://github.com/Icetee1027/climate-fever-hybrid-rag/releases/download/v1.0.0/climate-rag-subset_main-assets.tar.gz
      tar -xzf climate-rag-subset_main-assets.tar.gz
      確認 data/subset_main/docstore.sqlite、indexes/subset_main/tfidf/、indexes/subset_main/dense/ 都存在。
    - 方案 B（從頭重建，約 20–30 分鐘）：若沒有壓縮包，依序執行：
@@ -66,9 +67,10 @@ ollama pull llama3.1:8b
 #### 步驟 2：取得資料與索引（二選一）
 
 - **方案 A（推薦，1 分鐘啟動）— 直接下載預建好的 `subset_main` 壓縮包（約 99 MB）**
-  - 下載連結：`<在此填入 GitHub Release 或 Google Drive 連結>`（檔名 `climate-rag-subset_main-assets.tar.gz`）
-  - 放到專案根目錄解壓即可直接使用，免等 30 分鐘下載與建索引：
+  - Release 頁面：[GitHub Release v1.0.0](https://github.com/Icetee1027/climate-fever-hybrid-rag/releases/tag/v1.0.0)（附件 `climate-rag-subset_main-assets.tar.gz`）
+  - 在專案根目錄下載並解壓即可直接使用，免等 30 分鐘下載與建索引：
     ```bash
+    curl -L -o climate-rag-subset_main-assets.tar.gz https://github.com/Icetee1027/climate-fever-hybrid-rag/releases/download/v1.0.0/climate-rag-subset_main-assets.tar.gz
     tar -xzf climate-rag-subset_main-assets.tar.gz
     ```
 - **方案 B（從頭完整重建，約 20–30 分鐘）**

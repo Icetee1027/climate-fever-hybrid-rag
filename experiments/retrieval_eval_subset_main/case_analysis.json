@@ -1,0 +1,1330 @@
+{
+  "dense_beats_tfidf": [
+    {
+      "query_id": "1945",
+      "text": "President Donald Trump sent a video message to Belgian citizens criticizing their government for being part of the Paris Climate Change Agreement.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.5,
+            "ndcg@10": 0.23599633571930026
+          },
+          "top_10_doc_ids": [
+            "Trump",
+            "United_States_withdrawal_from_the_Paris_Agreement",
+            "Climate_change,_industry_and_society",
+            "Climate_change_and_ecosystems",
+            "Climate_change_in_Washington",
+            "Trump_resistance",
+            "The_Trump_Revolution",
+            "Presidency_of_Donald_Trump",
+            "Donald_Trump_(Last_Week_Tonight)",
+            "Opinion_polling_on_the_Donald_Trump_administration"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.19519002499605084,
+            "recall@10": 0.5,
+            "ndcg@10": 0.32531670832675136
+          },
+          "top_10_doc_ids": [
+            "United_States_withdrawal_from_the_Paris_Agreement",
+            "Paris_Agreement",
+            "Donald_Trump",
+            "Donald_Trump_2016_presidential_campaign",
+            "Infrastructure_policy_of_Donald_Trump",
+            "Climate_change_denial",
+            "Environmental_policy_of_the_Donald_Trump_administration",
+            "Media_coverage_of_global_warming",
+            "Trump",
+            "Trump_resistance"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.15101961822780524,
+            "recall@10": 0.5,
+            "ndcg@10": 0.2638647595767405
+          },
+          "top_10_doc_ids": [
+            "United_States_withdrawal_from_the_Paris_Agreement",
+            "Trump",
+            "Paris_Agreement",
+            "Trump_resistance",
+            "Donald_Trump",
+            "Donald_Trump_2016_presidential_campaign",
+            "Infrastructure_policy_of_Donald_Trump",
+            "Donald_Trump_(Last_Week_Tonight)",
+            "2015_United_Nations_Climate_Change_Conference",
+            "Presidency_of_Donald_Trump"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "1546",
+      "text": "Human CO2 is a tiny fraction of CO2 emissions.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Energy_policy_of_China",
+            "Carbon_price",
+            "Pyrenoid",
+            "Cloud_fraction",
+            "Coal_pollution_mitigation",
+            "Soil_respiration",
+            "Special_Report_on_Global_Warming_of_1.5_°C",
+            "Warwick_M-1_Tiny_Champ",
+            "Carbon_neutrality",
+            "Carbon_dioxide_removal"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 1.0,
+            "ndcg@5": 0.9197207891481876,
+            "recall@10": 1.0,
+            "ndcg@10": 0.9197207891481876
+          },
+          "top_10_doc_ids": [
+            "Carbon_dioxide",
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Greenhouse_gas",
+            "Carbon_footprint",
+            "Low-carbon_economy",
+            "Carbon_monoxide",
+            "Carbon_neutrality",
+            "World_energy_consumption",
+            "Atmospheric_methane",
+            "Carbon_tax"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.5,
+            "ndcg@5": 0.3065735963827292,
+            "recall@10": 0.5,
+            "ndcg@10": 0.3065735963827292
+          },
+          "top_10_doc_ids": [
+            "Carbon_neutrality",
+            "Carbon_footprint",
+            "Greenhouse_gas",
+            "Soil_respiration",
+            "Carbon_dioxide_removal",
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Energy_policy_of_China",
+            "Carbon_price",
+            "Low-carbon_economy",
+            "Coal_pollution_mitigation"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "1173",
+      "text": "[…]until we develop a practical, cost-competitive alternative to fossil fuels, it is unlikely that renewable energy will ever make up more than 15-20% of global energy requirements.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.3333333333333333,
+            "ndcg@10": 0.14126697285982898
+          },
+          "top_10_doc_ids": [
+            "Renewable_energy_in_the_European_Union",
+            "Energy_in_South_Australia",
+            "CORENA",
+            "Office_of_Energy_Efficiency_and_Renewable_Energy",
+            "Fossil_fuel",
+            "Zero-energy_building",
+            "Sustainable_energy",
+            "Alternative_fuel",
+            "Renewable_energy",
+            "Variable_renewable_energy"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.3333333333333333,
+            "ndcg@5": 0.46927872602275644,
+            "recall@10": 0.3333333333333333,
+            "ndcg@10": 0.46927872602275644
+          },
+          "top_10_doc_ids": [
+            "Renewable_energy",
+            "Renewable_energy_commercialization",
+            "Fossil_fuel",
+            "Renewable_energy_in_Scotland",
+            "Renewable_energy_in_the_United_States",
+            "Renewable_energy_in_India",
+            "Non-renewable_resource",
+            "World_energy_consumption",
+            "Renewable_energy_in_Australia",
+            "Solar_energy"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.3333333333333333,
+            "ndcg@5": 0.2960819109658652,
+            "recall@10": 0.3333333333333333,
+            "ndcg@10": 0.2960819109658652
+          },
+          "top_10_doc_ids": [
+            "Fossil_fuel",
+            "Renewable_energy",
+            "Renewable_energy_commercialization",
+            "Renewable_energy_in_the_European_Union",
+            "Sustainable_energy",
+            "Energy_in_South_Australia",
+            "Renewable_energy_in_Scotland",
+            "Non-renewable_resource",
+            "Renewable_energy_in_India",
+            "Alternative_fuel"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "2942",
+      "text": "It’s usually taken to be the fact that as carbon dioxide concentrations in the atmosphere increase, the 1 per cent of CO2 that’s the heavier carbon isotope ratio c13 declines in proportion.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.19519002499605084,
+            "recall@10": 0.25,
+            "ndcg@10": 0.19519002499605084
+          },
+          "top_10_doc_ids": [
+            "Keeling_Curve",
+            "Carbon_sink",
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Atmospheric_methane",
+            "Carbon_neutrality",
+            "Carbon_sequestration",
+            "Carbon_dioxide_removal",
+            "Carbon_credit",
+            "Space-based_measurements_of_carbon_dioxide",
+            "Carbon_price"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.75,
+            "ndcg@5": 0.787702056960637,
+            "recall@10": 0.75,
+            "ndcg@10": 0.787702056960637
+          },
+          "top_10_doc_ids": [
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Carbon_dioxide",
+            "Carbon_offset",
+            "Atmospheric_methane",
+            "Greenhouse_gas",
+            "Oceanic_carbon_cycle",
+            "Ocean_acidification",
+            "Regional_effects_of_global_warming",
+            "Radiocarbon_dating",
+            "Abrupt_climate_change"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.75,
+            "ndcg@5": 0.7365896932159578,
+            "recall@10": 0.75,
+            "ndcg@10": 0.7365896932159578
+          },
+          "top_10_doc_ids": [
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Atmospheric_methane",
+            "Carbon_dioxide",
+            "Keeling_Curve",
+            "Greenhouse_gas",
+            "Carbon_neutrality",
+            "Carbon_sink",
+            "Oceanic_carbon_cycle",
+            "Carbon_sequestration",
+            "Radiocarbon_dating"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "2945",
+      "text": "But that conclusion holds true only if there are no other sources of c12 increases which are not human caused.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Rule_of_inference",
+            "True_West_(band)",
+            "False_ending",
+            "True_Love_(1989_film)",
+            "Human_rights",
+            "Jensen's_covering_theorem",
+            "Environmental_impact_of_wind_power",
+            "Urban_heat_island",
+            "2009_United_Nations_Climate_Change_Conference",
+            "Global_warming_controversy"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.5,
+            "ndcg@5": 0.23719771276929622,
+            "recall@10": 0.5,
+            "ndcg@10": 0.23719771276929622
+          },
+          "top_10_doc_ids": [
+            "Correlation_does_not_imply_causation",
+            "Carbon_dioxide",
+            "Two-source_hypothesis",
+            "Clathrate_gun_hypothesis",
+            "Scientific_consensus_on_climate_change",
+            "Attribution_of_recent_climate_change",
+            "Climatic_Research_Unit_documents",
+            "Causation_in_Sciences_Project",
+            "Radiocarbon_dating",
+            "Fossil_fuel"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.5,
+            "ndcg@10": 0.21840743681816419
+          },
+          "top_10_doc_ids": [
+            "Global_warming_controversy",
+            "Correlation_does_not_imply_causation",
+            "Clathrate_gun_hypothesis",
+            "Rule_of_inference",
+            "Jensen's_covering_theorem",
+            "Scientific_consensus_on_climate_change",
+            "Carbon_dioxide",
+            "True_West_(band)",
+            "Low-carbon_economy",
+            "False_ending"
+          ]
+        }
+      }
+    }
+  ],
+  "tfidf_beats_dense": [
+    {
+      "query_id": "2798",
+      "text": "While changes in cloud cover & aerosols lead to more sunlight hitting the surface, this can be compensated by the cooling effect on the atmosphere due to fewer clouds trapping less warmth and fewer absorbing aerosols absorbing less sunlight.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.5,
+            "ndcg@5": 0.34620964322385606,
+            "recall@10": 0.5,
+            "ndcg@10": 0.34620964322385606
+          },
+          "top_10_doc_ids": [
+            "Cloud_feedback",
+            "CLOUD_experiment",
+            "Climate_system",
+            "Sunlight",
+            "Global_dimming",
+            "Cloud_fraction",
+            "Radiative_forcing",
+            "Black_carbon",
+            "Earth's_energy_budget",
+            "Iris_hypothesis"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Cloud_feedback",
+            "Radiative_forcing",
+            "Greenhouse_effect",
+            "Cloud",
+            "Weather",
+            "Sunlight",
+            "Condensation_cloud",
+            "Atmosphere_of_Earth",
+            "Regional_effects_of_global_warming",
+            "Humidity"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.16812753627111746,
+            "recall@10": 0.5,
+            "ndcg@10": 0.28097267762005274
+          },
+          "top_10_doc_ids": [
+            "Cloud_feedback",
+            "Radiative_forcing",
+            "Sunlight",
+            "Climate_system",
+            "Condensation_cloud",
+            "Greenhouse_effect",
+            "CLOUD_experiment",
+            "Cloud",
+            "Atmosphere_of_Earth",
+            "Global_dimming"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "487",
+      "text": "“It’s horrifying that we’d lose our biodiversity to avert climate change.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.19519002499605084,
+            "recall@10": 0.25,
+            "ndcg@10": 0.19519002499605084
+          },
+          "top_10_doc_ids": [
+            "Climate_change,_industry_and_society",
+            "Effects_of_climate_change_on_plant_biodiversity",
+            "Climate_change_and_ecosystems",
+            "Climate_change_in_Washington",
+            "Lose_Myself_(song)",
+            "Alpine_climate",
+            "Physical_impacts_of_climate_change",
+            "United_Nations_Ocean_Conference",
+            "Climate_change_policy_of_the_United_States",
+            "Climate_change_in_Canada"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Effects_of_global_warming_on_humans",
+            "Human_extinction",
+            "Holocene_extinction",
+            "Effects_of_climate_change_on_terrestrial_animals",
+            "Effects_of_climate_change_on_plant_biodiversity",
+            "Extinction_risk_from_global_warming",
+            "Extinction_event",
+            "Global_catastrophic_risk",
+            "Climate_change_adaptation",
+            "Global_warming"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.19519002499605084,
+            "recall@10": 0.25,
+            "ndcg@10": 0.19519002499605084
+          },
+          "top_10_doc_ids": [
+            "Effects_of_climate_change_on_plant_biodiversity",
+            "Effects_of_global_warming_on_humans",
+            "Climate_change_and_ecosystems",
+            "Effects_of_climate_change_on_terrestrial_animals",
+            "Climate_change,_industry_and_society",
+            "United_Nations_Ocean_Conference",
+            "Historical_impacts_of_climate_change",
+            "Climate_change_in_Washington",
+            "Holocene_extinction",
+            "Effects_of_global_warming"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "1222",
+      "text": "The melting Greenland ice sheet is already a major contributor to rising sea level and if it was eventually lost entirely, the oceans would rise by six metres around the world, flooding many of the world’s largest cities.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.3333333333333333,
+            "ndcg@5": 0.46927872602275644,
+            "recall@10": 0.6666666666666666,
+            "ndcg@10": 0.6364391809889587
+          },
+          "top_10_doc_ids": [
+            "Greenland_ice_sheet",
+            "Antarctic_ice_sheet",
+            "Climate_change_in_the_Arctic",
+            "Sea_level_rise",
+            "Regional_effects_of_global_warming",
+            "Ice_sheet",
+            "Quaternary_glaciation",
+            "List_of_largest_cities_in_Brazil_by_state",
+            "Retreat_of_glaciers_since_1850",
+            "Tipping_points_in_the_climate_system"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.3333333333333333,
+            "ndcg@5": 0.20210734650054757,
+            "recall@10": 0.6666666666666666,
+            "ndcg@10": 0.34337431936037655
+          },
+          "top_10_doc_ids": [
+            "Sea_level_rise",
+            "Past_sea_level",
+            "Climate_change_in_the_Arctic",
+            "Greenland_ice_sheet",
+            "Antarctic_ice_sheet",
+            "Effects_of_global_warming_on_oceans",
+            "Deglaciation",
+            "Regional_effects_of_global_warming",
+            "Ice_sheet",
+            "Global_warming"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.3333333333333333,
+            "ndcg@5": 0.46927872602275644,
+            "recall@10": 0.6666666666666666,
+            "ndcg@10": 0.6364391809889587
+          },
+          "top_10_doc_ids": [
+            "Greenland_ice_sheet",
+            "Sea_level_rise",
+            "Climate_change_in_the_Arctic",
+            "Antarctic_ice_sheet",
+            "Regional_effects_of_global_warming",
+            "Ice_sheet",
+            "Quaternary_glaciation",
+            "Past_sea_level",
+            "Deglaciation",
+            "Tipping_points_in_the_climate_system"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "3004",
+      "text": "\"The solar system oscillates with a 60-year cycle due to the Jupiter/Saturn three-synodic cycle and to a Jupiter/Saturn beat tidal cycle...",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.4,
+            "ndcg@5": 0.5087403079104241,
+            "recall@10": 0.4,
+            "ndcg@10": 0.5087403079104241
+          },
+          "top_10_doc_ids": [
+            "Saturn",
+            "Titan_(moon)",
+            "Jupiter_trojan",
+            "Jupiter's_Moon",
+            "Saturn_in_fiction",
+            "Jupiter",
+            "Solar_cycle",
+            "Cassini–Huygens",
+            "Month",
+            "Uranus"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.4,
+            "ndcg@5": 0.36005461457723403,
+            "recall@10": 0.6,
+            "ndcg@10": 0.4580939004085911
+          },
+          "top_10_doc_ids": [
+            "Solar_System",
+            "Saturn",
+            "Jupiter",
+            "Orbital_resonance",
+            "Neptune",
+            "Solar_cycle",
+            "Axial_precession",
+            "Mercury_(planet)",
+            "Sun",
+            "Year"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.2,
+            "ndcg@5": 0.3391602052736161,
+            "recall@10": 0.6,
+            "ndcg@10": 0.5580107938044674
+          },
+          "top_10_doc_ids": [
+            "Saturn",
+            "Jupiter",
+            "Solar_System",
+            "Solar_cycle",
+            "Titan_(moon)",
+            "Orbital_resonance",
+            "Cassini–Huygens",
+            "Neptune",
+            "Uranus",
+            "Jupiter_trojan"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "1305",
+      "text": "The projection that much of the Great Barrier Reef could perish within the next few decades could turn out to be too pessimistic, since other research has shown that some species of corals are surprisingly resilient to the stress from changing ocean temperatures.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.5,
+            "ndcg@5": 0.38685280723454163,
+            "recall@10": 1.0,
+            "ndcg@10": 0.5912352048230277
+          },
+          "top_10_doc_ids": [
+            "Coral_in_non-tropical_regions",
+            "Great_Barrier_Reef",
+            "Coral",
+            "Environmental_threats_to_the_Great_Barrier_Reef",
+            "2010_Great_Barrier_Reef_oil_spill",
+            "South_Direction_Island",
+            "Coral_bleaching",
+            "International_Journal_of_Stress_Management",
+            "Coral_reef",
+            "Magra_Islet"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 1.0,
+            "ndcg@5": 0.5437713091520254,
+            "recall@10": 1.0,
+            "ndcg@10": 0.5437713091520254
+          },
+          "top_10_doc_ids": [
+            "Environmental_threats_to_the_Great_Barrier_Reef",
+            "Coral_in_non-tropical_regions",
+            "Great_Barrier_Reef",
+            "Coral_reef",
+            "Coral_bleaching",
+            "Extinction_risk_from_global_warming",
+            "Future_of_Earth",
+            "Global_warming",
+            "Reef",
+            "Coral"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 1.0,
+            "ndcg@5": 0.5706417189553201,
+            "recall@10": 1.0,
+            "ndcg@10": 0.5706417189553201
+          },
+          "top_10_doc_ids": [
+            "Coral_in_non-tropical_regions",
+            "Environmental_threats_to_the_Great_Barrier_Reef",
+            "Great_Barrier_Reef",
+            "Coral_bleaching",
+            "Coral",
+            "Coral_reef",
+            "Reef",
+            "Global_warming",
+            "Fisheries_and_climate_change",
+            "2010_Great_Barrier_Reef_oil_spill"
+          ]
+        }
+      }
+    }
+  ],
+  "rrf_beats_both": [
+    {
+      "query_id": "382",
+      "text": "The amount of energy used to construct solar and wind facilities is greater than they produce in their working lives.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.3903800499921017,
+            "recall@10": 0.25,
+            "ndcg@10": 0.3903800499921017
+          },
+          "top_10_doc_ids": [
+            "Zero-energy_building",
+            "Mountaineer_Wind_Energy_Center",
+            "Solar_credits",
+            "Solar_Wind_(comics)",
+            "Variable_renewable_energy",
+            "Renewable_energy_commercialization",
+            "1366_Technologies",
+            "Wind_power_in_the_United_States",
+            "Wind_It_Up",
+            "Solar_energy"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.3903800499921017,
+            "recall@10": 0.5,
+            "ndcg@10": 0.5205067333228022
+          },
+          "top_10_doc_ids": [
+            "Renewable_energy",
+            "Renewable_energy_in_the_United_States",
+            "Solar_power",
+            "Solar_energy",
+            "World_energy_consumption",
+            "Solar_power_in_the_United_States",
+            "Wind_power",
+            "Photovoltaic_power_station",
+            "Wind_turbine",
+            "Photovoltaics"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.5,
+            "ndcg@5": 0.5585075862632192,
+            "recall@10": 0.5,
+            "ndcg@10": 0.5585075862632192
+          },
+          "top_10_doc_ids": [
+            "Renewable_energy",
+            "Solar_energy",
+            "Renewable_energy_in_the_United_States",
+            "Zero-energy_building",
+            "Renewable_energy_commercialization",
+            "Wind_turbine",
+            "Wind_power_in_the_United_States",
+            "Variable_renewable_energy",
+            "Solar_power",
+            "Wind_farm"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "2867",
+      "text": "Skeptics who oppose scientific findings that threaten their world view are far closer to Galileo's belief-based critics in the Catholic Church.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.5,
+            "ndcg@5": 0.44149241373678083,
+            "recall@10": 0.5,
+            "ndcg@10": 0.44149241373678083
+          },
+          "top_10_doc_ids": [
+            "Closer_to_the_Truth",
+            "Galileo_affair",
+            "Science_and_the_Catholic_Church",
+            "St._Martha_Catholic_Church",
+            "Puanama",
+            "Philosophical_skepticism",
+            "Galileo_(horse)",
+            "Catholic_Church_in_the_United_Kingdom",
+            "Church_of_St_Thomas_of_Canterbury,_Woodbridge",
+            "St._John_the_Evangelist_Roman_Catholic_Church_and_School_Building"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.5,
+            "ndcg@5": 0.5413996682199069,
+            "recall@10": 1.0,
+            "ndcg@10": 0.810582531061383
+          },
+          "top_10_doc_ids": [
+            "Science_and_the_Catholic_Church",
+            "Philosophical_skepticism",
+            "Skepticism",
+            "A_Scientific_Dissent_from_Darwinism",
+            "Creation–evolution_controversy",
+            "Galileo_affair",
+            "Creationism",
+            "Global_warming_conspiracy_theory",
+            "Inductivism",
+            "Scientific_consensus_on_climate_change"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.75,
+            "ndcg@5": 0.8048099750039491,
+            "recall@10": 1.0,
+            "ndcg@10": 0.9279611693743142
+          },
+          "top_10_doc_ids": [
+            "Science_and_the_Catholic_Church",
+            "Galileo_affair",
+            "Philosophical_skepticism",
+            "Creation–evolution_controversy",
+            "Skepticism",
+            "Climate_change_denial",
+            "Closer_to_the_Truth",
+            "Creationism",
+            "Climatic_Research_Unit_email_controversy",
+            "A_Scientific_Dissent_from_Darwinism"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "2916",
+      "text": "If Senator Wong was really serious about her  science she would stop breathing because you inhale air that's got 385  parts per million carbon dioxide in it",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.25,
+            "ndcg@10": 0.11751610475642714
+          },
+          "top_10_doc_ids": [
+            "You_Got_F'd_in_the_A",
+            "David_Wong_Louie",
+            "Breathing",
+            "Carbon_dioxide",
+            "Politics_of_global_warming",
+            "She's_Got_You",
+            "Helena_Wong_(politician)",
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Respiratory_system",
+            "Atmospheric_methane"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.25,
+            "ndcg@10": 0.13012668333070054
+          },
+          "top_10_doc_ids": [
+            "Breathing",
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Carbon_dioxide",
+            "Hering–Breuer_reflex",
+            "Atmosphere_of_Mars",
+            "Atmospheric_methane",
+            "Respiratory_system",
+            "Oceanic_carbon_cycle",
+            "Motor_vehicle_emissions_and_pregnancy",
+            "Atmosphere_of_Venus"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.15101961822780524,
+            "recall@10": 0.25,
+            "ndcg@10": 0.15101961822780524
+          },
+          "top_10_doc_ids": [
+            "Breathing",
+            "Carbon_dioxide",
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Atmospheric_methane",
+            "Respiratory_system",
+            "Politics_of_global_warming",
+            "Greenhouse_gas",
+            "Oceanic_carbon_cycle",
+            "Carbon_offset",
+            "You_Got_F'd_in_the_A"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "1109",
+      "text": "“The chain of events that links the melting Arctic with weather to the south begins with rising global temperatures causing more sea ice to melt.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.24630238874073,
+            "recall@10": 0.75,
+            "ndcg@10": 0.49820370960044086
+          },
+          "top_10_doc_ids": [
+            "Global_warming_in_Antarctica",
+            "Climate_change_in_the_Arctic",
+            "Regional_effects_of_global_warming",
+            "Antarctic_ice_sheet",
+            "Antarctic_sea_ice",
+            "Arctic_sea_ice_decline",
+            "Arctic_ice_pack",
+            "Climate_of_the_Arctic",
+            "Arctic_Ocean",
+            "Arctic"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.3903800499921017,
+            "recall@10": 0.5,
+            "ndcg@10": 0.5032251913410369
+          },
+          "top_10_doc_ids": [
+            "Climate_change_in_the_Arctic",
+            "Regional_effects_of_global_warming",
+            "Global_warming_in_Antarctica",
+            "Sea_level_rise",
+            "Sea_ice",
+            "Antarctic_sea_ice",
+            "Snow",
+            "Sea_surface_temperature",
+            "Winter_storm",
+            "Global_warming"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.25,
+            "ndcg@5": 0.3903800499921017,
+            "recall@10": 0.5,
+            "ndcg@10": 0.5078961547485289
+          },
+          "top_10_doc_ids": [
+            "Climate_change_in_the_Arctic",
+            "Global_warming_in_Antarctica",
+            "Regional_effects_of_global_warming",
+            "Antarctic_sea_ice",
+            "Sea_level_rise",
+            "Sea_ice",
+            "Arctic_ice_pack",
+            "Climate_of_the_Arctic",
+            "Arctic_sea_ice_decline",
+            "Effects_of_global_warming_on_oceans"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "3004",
+      "text": "\"The solar system oscillates with a 60-year cycle due to the Jupiter/Saturn three-synodic cycle and to a Jupiter/Saturn beat tidal cycle...",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.4,
+            "ndcg@5": 0.5087403079104241,
+            "recall@10": 0.4,
+            "ndcg@10": 0.5087403079104241
+          },
+          "top_10_doc_ids": [
+            "Saturn",
+            "Titan_(moon)",
+            "Jupiter_trojan",
+            "Jupiter's_Moon",
+            "Saturn_in_fiction",
+            "Jupiter",
+            "Solar_cycle",
+            "Cassini–Huygens",
+            "Month",
+            "Uranus"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.4,
+            "ndcg@5": 0.36005461457723403,
+            "recall@10": 0.6,
+            "ndcg@10": 0.4580939004085911
+          },
+          "top_10_doc_ids": [
+            "Solar_System",
+            "Saturn",
+            "Jupiter",
+            "Orbital_resonance",
+            "Neptune",
+            "Solar_cycle",
+            "Axial_precession",
+            "Mercury_(planet)",
+            "Sun",
+            "Year"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.2,
+            "ndcg@5": 0.3391602052736161,
+            "recall@10": 0.6,
+            "ndcg@10": 0.5580107938044674
+          },
+          "top_10_doc_ids": [
+            "Saturn",
+            "Jupiter",
+            "Solar_System",
+            "Solar_cycle",
+            "Titan_(moon)",
+            "Orbital_resonance",
+            "Cassini–Huygens",
+            "Neptune",
+            "Uranus",
+            "Jupiter_trojan"
+          ]
+        }
+      }
+    }
+  ],
+  "all_failed_top10": [
+    {
+      "query_id": "2782",
+      "text": "\"NASA satellite data from the years 2000 through 2011 show the Earth's atmosphere is allowing far more heat to be released into space than alarmist computer models have predicted, reports a new study in the peer-reviewed science journal Remote Sensing.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Remote_sensing",
+            "Upper_Atmosphere_Research_Satellite",
+            "The_Journal_of_Politics",
+            "October_(journal)",
+            "The_Archaeological_Journal",
+            "Neurotoxicity_Research",
+            "NASA",
+            "American_Journal_of_Industrial_Medicine",
+            "Journal_of_Structural_Geology",
+            "John_Christy"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Climate_of_Mars",
+            "Atmosphere_of_Earth",
+            "Weather",
+            "Earth's_energy_budget",
+            "Satellite_temperature_measurements",
+            "Space-based_measurements_of_carbon_dioxide",
+            "Atmospheric_methane",
+            "Greenhouse_gas",
+            "Instrumental_temperature_record",
+            "Future_of_Earth"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Upper_Atmosphere_Research_Satellite",
+            "Atmosphere_of_Earth",
+            "NASA",
+            "Climate_of_Mars",
+            "Remote_sensing",
+            "Earth's_energy_budget",
+            "Space-based_measurements_of_carbon_dioxide",
+            "Satellite_temperature_measurements",
+            "Weather",
+            "Clouds_and_the_Earth's_Radiant_Energy_System"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "1859",
+      "text": "Big rooftop solar's plan forces Nevada families who don't have solar panels to pay higher power bills to subsidize rooftop solar.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "The_Alliance_for_Solar_Choice",
+            "Solar_power",
+            "Don't",
+            "Solar_power_in_the_United_States",
+            "Photovoltaics",
+            "Stillwater_site",
+            "Solar_panel",
+            "Solar_activity_and_climate",
+            "Solar_minimum",
+            "Solar_weather"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Photovoltaic_power_station",
+            "Solar_power",
+            "The_Alliance_for_Solar_Choice",
+            "Topaz_Solar_Farm",
+            "Panoche_Valley_Solar_Farm",
+            "Photovoltaics",
+            "Solar_power_in_the_United_States",
+            "Renewable_energy_in_the_United_States",
+            "Solar_energy",
+            "SunPower"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "The_Alliance_for_Solar_Choice",
+            "Solar_power",
+            "Solar_power_in_the_United_States",
+            "Photovoltaics",
+            "Topaz_Solar_Farm",
+            "Photovoltaic_power_station",
+            "SunPower",
+            "Stillwater_site",
+            "Solar_activity_and_climate",
+            "Solar_energy"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "1819",
+      "text": "In particular, satellite data demonstrate for the last 17 years, there's been zero warming.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Zero_Zero",
+            "Ground_Zero_(2000_film)",
+            "Extinction_risk_from_global_warming",
+            "Zero_crossing",
+            "Global_warming_in_Antarctica",
+            "Open_Data_Now",
+            "Global_warming_conspiracy_theory",
+            "Sleeping_Satellite",
+            "Politics_of_global_warming",
+            "The_Last_Father"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Global_warming_hiatus",
+            "Global_warming",
+            "Climate_change_in_the_United_States",
+            "North_Report",
+            "Climate",
+            "Temperature_record_of_the_past_1000_years",
+            "Media_coverage_of_global_warming",
+            "Attribution_of_recent_climate_change",
+            "Global_warming_controversy",
+            "Greenhouse_gas"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Global_warming_hiatus",
+            "Climate_change_in_the_United_States",
+            "Global_warming",
+            "Global_warming_controversy",
+            "Attribution_of_recent_climate_change",
+            "Zero_Zero",
+            "North_Report",
+            "Regional_effects_of_global_warming",
+            "Peter_Thejll",
+            "Ground_Zero_(2000_film)"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "2122",
+      "text": "Dropped stations introduce warming bias",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Pro-innovation_bias",
+            "UK_railway_stations_–_N",
+            "Extinction_risk_from_global_warming",
+            "List_of_Sydney_radio_stations",
+            "Global_warming_in_Antarctica",
+            "List_of_television_stations_in_Louisiana",
+            "List_of_television_stations_in_Alberta",
+            "List_of_power_stations_in_Mongolia",
+            "Egocentric_bias",
+            "Omission_bias"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Media_coverage_of_global_warming",
+            "Polar_amplification",
+            "Climate_change_denial",
+            "Global_dimming",
+            "Global_warming_conspiracy_theory",
+            "Global_warming_controversy",
+            "Regional_effects_of_global_warming",
+            "Low-pressure_area",
+            "Antarctica_cooling_controversy",
+            "Attribution_of_recent_climate_change"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Global_warming_conspiracy_theory",
+            "Media_coverage_of_global_warming",
+            "Pro-innovation_bias",
+            "Climate_change_in_the_Arctic",
+            "Extinction_risk_from_global_warming",
+            "Regional_effects_of_global_warming",
+            "Global_warming_in_Antarctica",
+            "Climate_change_denial",
+            "Global_warming_controversy",
+            "Antarctica_cooling_controversy"
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "3034",
+      "text": "Since rock weathering reduces atmospheric CO2, this again reinforces the scientific fact that CO2 is a strong driver of climate.",
+      "methods": {
+        "tfidf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Carbon_dioxide_removal",
+            "Soil_respiration",
+            "Pyrenoid",
+            "Climate_sensitivity",
+            "Richard_Lindzen",
+            "Alpine_climate",
+            "Oceanic_carbon_cycle",
+            "Scientific_consensus_on_climate_change",
+            "Carbon_price",
+            "Solar_activity_and_climate"
+          ]
+        },
+        "dense": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Carbon_dioxide",
+            "Keeling_Curve",
+            "Solar_activity_and_climate",
+            "Weather",
+            "Greenhouse_effect",
+            "Climate_engineering",
+            "Atmosphere_of_Earth",
+            "Carbon_dioxide_removal",
+            "Tipping_points_in_the_climate_system"
+          ]
+        },
+        "rrf": {
+          "metrics": {
+            "recall@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 0.0,
+            "ndcg@10": 0.0
+          },
+          "top_10_doc_ids": [
+            "Carbon_dioxide_removal",
+            "Solar_activity_and_climate",
+            "Soil_respiration",
+            "Climate_sensitivity",
+            "Oceanic_carbon_cycle",
+            "Carbon_dioxide_in_Earth's_atmosphere",
+            "Keeling_Curve",
+            "Pyrenoid",
+            "Weather",
+            "Climate_change,_industry_and_society"
+          ]
+        }
+      }
+    }
+  ]
+}

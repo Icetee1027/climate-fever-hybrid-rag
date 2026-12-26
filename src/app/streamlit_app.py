@@ -206,12 +206,15 @@ def main():
                             output = service.run_comparison(query, modes, top_k, run_llm, enable_reranker, enable_stance)
                         st.session_state['last_output'] = output
                         st.session_state['last_settings'] = current_settings
+                        st.session_state['last_query'] = query
                 except Exception as exc:
                     st.session_state.pop('last_output', None)
                     st.session_state.pop('last_settings', None)
                     st.error(f'無法載入或執行檢索：{exc}')
         output = st.session_state.get("last_output")
         if output is not None:
+            saved_query = st.session_state['last_query']
+            st.caption(f"查詢主張：{saved_query}")
             st.caption(format_settings_summary(st.session_state['last_settings']))
             if view == '三方法比較模式':
                 show_comparison(output, run_llm)

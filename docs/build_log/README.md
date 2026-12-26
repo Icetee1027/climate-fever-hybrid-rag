@@ -40,6 +40,8 @@
 | **互動修正 2–3** | `fix/ui-ux-overhaul` → `df4d3ad`<br>`fix/prompt-citation-leak` → `89df0b2` | 單線｜`codex-driver`（中 → 低） | 9.5 / 10<br>10 / 10 | 7 項 UI/UX 大改（三方法並排＋折疊＋`@st.cache_resource`＋SQLite 跨執行緒安全＋5 分頁基準表）；根除寫死 `[Greenhouse_gas]` 範例汙染，改動態 `Allowed doc_ids` 白名單。 | [09_live_ux_and_prompt_fixes.md](09_live_ux_and_prompt_fixes.md) |
 | **5 套壓測 ＋ 全面加固 ＋ 發佈** | `fix/qa-p0-p1-p2-hardening` → `b65c3ae`<br>`chore/github-release-prep` → `e74925b`<br>`f3dd356`、`e4c3ebe` | **5 路並行 `qa-tester`** → `codex-driver`（中＋退修低）→ 復測 QA → 發佈收尾 | 10 / 10 | 5 套細部壓測揪出 P0（3,310 筆含逗號 ID 誤切）、P1（試跑報表鍵名）與 P2（`full_text` 與 NLI 截斷）；全數修完並復測 **50,000 ID 0 失敗**、77/77 pytest 過關，打包 99 MB Release 並推上 GitHub。 | [10_five_suite_qa_hardening_and_release.md](10_five_suite_qa_hardening_and_release.md) |
 
+| **v1.1** | `feat/weighted-rrf` + `feat/ui-design-and-charts` | 功能整合與圖表視覺修整 | — | 加入 weighted RRF、介面設計、圖表與視覺細節修整。 | [實驗結果](../../README.md) |
+
 ---
 
 ## 三、關鍵量化成果與工程總結

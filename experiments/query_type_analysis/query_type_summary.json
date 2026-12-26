@@ -1,0 +1,345 @@
+{
+  "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+  "groups": [
+    {
+      "dimension": "has_numeric",
+      "bucket": "false",
+      "count": 636,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.21040356394129978,
+          "recall@10": 0.2924004192872117,
+          "ndcg@10": 0.23579221598036926
+        },
+        "dense": {
+          "recall@5": 0.4026729559748428,
+          "recall@10": 0.5051100628930818,
+          "ndcg@10": 0.4384081389948021
+        },
+        "rrf": {
+          "recall@5": 0.3769129979035639,
+          "recall@10": 0.49266247379454925,
+          "ndcg@10": 0.407218378860967
+        }
+      },
+      "examples": [
+        {
+          "query_id": "0",
+          "text": "Global warming is driving polar bears toward extinction"
+        },
+        {
+          "query_id": "1001",
+          "text": "‘This study goes beyond statistical correlations and explores a specific process that can plausibly explain how enhanced high-latitude warming trends may trigger remote weather impacts,’ he said."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "has_numeric",
+      "bucket": "true",
+      "count": 439,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.24533029612756266,
+          "recall@10": 0.3112756264236902,
+          "ndcg@10": 0.2500799185069663
+        },
+        "dense": {
+          "recall@5": 0.43454821564160967,
+          "recall@10": 0.5304859529233106,
+          "ndcg@10": 0.4614808032150388
+        },
+        "rrf": {
+          "recall@5": 0.3946848899012908,
+          "recall@10": 0.5099468488990129,
+          "ndcg@10": 0.4244108176097043
+        }
+      },
+      "examples": [
+        {
+          "query_id": "10",
+          "text": "Human additions of CO2 are in the margin of error of current measurements and the gradual increase in CO2 is mainly from oceans degassing as the planet slowly emerges from the last ice age."
+        },
+        {
+          "query_id": "100",
+          "text": "'Global warming' is a myth — so say 80 graphs from 58 peer-reviewed scientific papers published in 2017."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "is_compound",
+      "bucket": "false",
+      "count": 609,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.22818828680897646,
+          "recall@10": 0.29507389162561576,
+          "ndcg@10": 0.23674066408401462
+        },
+        "dense": {
+          "recall@5": 0.4369731800766284,
+          "recall@10": 0.5292282430213465,
+          "ndcg@10": 0.4671419910962705
+        },
+        "rrf": {
+          "recall@5": 0.39132457580733443,
+          "recall@10": 0.5079912424740011,
+          "ndcg@10": 0.4214600848262714
+        }
+      },
+      "examples": [
+        {
+          "query_id": "0",
+          "text": "Global warming is driving polar bears toward extinction"
+        },
+        {
+          "query_id": "100",
+          "text": "'Global warming' is a myth — so say 80 graphs from 58 peer-reviewed scientific papers published in 2017."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "is_compound",
+      "bucket": "true",
+      "count": 466,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.22006437768240342,
+          "recall@10": 0.30668812589413447,
+          "ndcg@10": 0.24801259476589732
+        },
+        "dense": {
+          "recall@5": 0.3878755364806867,
+          "recall@10": 0.4974964234620887,
+          "ndcg@10": 0.42259265329284845
+        },
+        "rrf": {
+          "recall@5": 0.3748211731044349,
+          "recall@10": 0.48891273247496425,
+          "ndcg@10": 0.4048026743069441
+        }
+      },
+      "examples": [
+        {
+          "query_id": "10",
+          "text": "Human additions of CO2 are in the margin of error of current measurements and the gradual increase in CO2 is mainly from oceans degassing as the planet slowly emerges from the last ice age."
+        },
+        {
+          "query_id": "1001",
+          "text": "‘This study goes beyond statistical correlations and explores a specific process that can plausibly explain how enhanced high-latitude warming trends may trigger remote weather impacts,’ he said."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "length_bucket",
+      "bucket": "long",
+      "count": 502,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.23984063745019918,
+          "recall@10": 0.32171314741035856,
+          "ndcg@10": 0.2615363560669881
+        },
+        "dense": {
+          "recall@5": 0.39644754316069053,
+          "recall@10": 0.5020584329349269,
+          "ndcg@10": 0.4335369942694145
+        },
+        "rrf": {
+          "recall@5": 0.3787516600265604,
+          "recall@10": 0.49588313413014606,
+          "ndcg@10": 0.41836243457639594
+        }
+      },
+      "examples": [
+        {
+          "query_id": "10",
+          "text": "Human additions of CO2 are in the margin of error of current measurements and the gradual increase in CO2 is mainly from oceans degassing as the planet slowly emerges from the last ice age."
+        },
+        {
+          "query_id": "1001",
+          "text": "‘This study goes beyond statistical correlations and explores a specific process that can plausibly explain how enhanced high-latitude warming trends may trigger remote weather impacts,’ he said."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "length_bucket",
+      "bucket": "medium",
+      "count": 383,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.197911227154047,
+          "recall@10": 0.26514360313315927,
+          "ndcg@10": 0.20885812935746026
+        },
+        "dense": {
+          "recall@5": 0.4057876414273281,
+          "recall@10": 0.5085726718885988,
+          "ndcg@10": 0.433343205433642
+        },
+        "rrf": {
+          "recall@5": 0.3621845082680592,
+          "recall@10": 0.48220191470844215,
+          "ndcg@10": 0.38849825213995803
+        }
+      },
+      "examples": [
+        {
+          "query_id": "100",
+          "text": "'Global warming' is a myth — so say 80 graphs from 58 peer-reviewed scientific papers published in 2017."
+        },
+        {
+          "query_id": "1009",
+          "text": "‘Arctic ice conditions have been tracking at record low conditions since October, persisting for six consecutive months’"
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "length_bucket",
+      "bucket": "short",
+      "count": 190,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.23850877192982453,
+          "recall@10": 0.3135087719298245,
+          "ndcg@10": 0.25507904893967226
+        },
+        "dense": {
+          "recall@5": 0.4864912280701755,
+          "recall@10": 0.5648245614035088,
+          "ndcg@10": 0.51479805372508
+        },
+        "rrf": {
+          "recall@5": 0.4428070175438596,
+          "recall@10": 0.5451754385964912,
+          "ndcg@10": 0.45523402715410793
+        }
+      },
+      "examples": [
+        {
+          "query_id": "0",
+          "text": "Global warming is driving polar bears toward extinction"
+        },
+        {
+          "query_id": "1038",
+          "text": "(Multiplying .95 by itself 15 times yields 46.3 percent.)”"
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "lexical_overlap_bucket",
+      "bucket": "high",
+      "count": 532,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.24812030075187969,
+          "recall@10": 0.3304511278195489,
+          "ndcg@10": 0.2778578907842958
+        },
+        "dense": {
+          "recall@5": 0.4391917293233083,
+          "recall@10": 0.5491228070175438,
+          "ndcg@10": 0.48928176334549306
+        },
+        "rrf": {
+          "recall@5": 0.4095238095238095,
+          "recall@10": 0.5302944862155389,
+          "ndcg@10": 0.4572245392726899
+        }
+      },
+      "examples": [
+        {
+          "query_id": "0",
+          "text": "Global warming is driving polar bears toward extinction"
+        },
+        {
+          "query_id": "1007",
+          "text": "‘With levels of carbon dioxide in the atmosphere consistently breaking new records, the influence of human activities on the climate system has become more and more evident,’ said Taalas."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    },
+    {
+      "dimension": "lexical_overlap_bucket",
+      "bucket": "low",
+      "count": 20,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.1,
+          "recall@10": 0.15,
+          "ndcg@10": 0.11989044006028785
+        },
+        "dense": {
+          "recall@5": 0.09166666666666666,
+          "recall@10": 0.14166666666666666,
+          "ndcg@10": 0.09765233999147711
+        },
+        "rrf": {
+          "recall@5": 0.125,
+          "recall@10": 0.19166666666666668,
+          "ndcg@10": 0.11804043197980359
+        }
+      },
+      "examples": [
+        {
+          "query_id": "1038",
+          "text": "(Multiplying .95 by itself 15 times yields 46.3 percent.)”"
+        },
+        {
+          "query_id": "1049",
+          "text": "So far this month, there have been nearly 5,000 daily record highs set or tied, compared to just 42 daily record lows."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": "Small sample (count < 30); estimates are uncertain."
+    },
+    {
+      "dimension": "lexical_overlap_bucket",
+      "bucket": "medium",
+      "count": 523,
+      "methods": {
+        "tfidf": {
+          "recall@5": 0.2055768005098789,
+          "recall@10": 0.2749840662842575,
+          "ndcg@10": 0.20942777607958304
+        },
+        "dense": {
+          "recall@5": 0.4041746335245379,
+          "recall@10": 0.4955385595920969,
+          "ndcg@10": 0.41905679562612685
+        },
+        "rrf": {
+          "recall@5": 0.36829190567240283,
+          "recall@10": 0.4804015296367113,
+          "ndcg@10": 0.38184125115404993
+        }
+      },
+      "examples": [
+        {
+          "query_id": "10",
+          "text": "Human additions of CO2 are in the margin of error of current measurements and the gradual increase in CO2 is mainly from oceans degassing as the planet slowly emerges from the last ice age."
+        },
+        {
+          "query_id": "100",
+          "text": "'Global warming' is a myth — so say 80 graphs from 58 peer-reviewed scientific papers published in 2017."
+        }
+      ],
+      "limitation": "Rules are surface heuristics: markers need not indicate distinct clauses, numeric terms need not express quantities, and token coverage ignores meaning. Lexical overlap is a diagnostic requiring gold docids and is unavailable at runtime.",
+      "warning": ""
+    }
+  ]
+}

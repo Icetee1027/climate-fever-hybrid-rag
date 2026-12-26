@@ -1,0 +1,96 @@
+{
+  "evaluation": "Dev macro average; binary relevance is qrel relevance > 0; queries with no relevant documents score 0.",
+  "num_queries": 460,
+  "table": [
+    {
+      "method": "tfidf",
+      "recall@5": 0.2246739130434782,
+      "recall@10": 0.3079710144927537,
+      "ndcg@10": 0.24616461266746462
+    },
+    {
+      "method": "dense",
+      "recall@5": 0.4017028985507247,
+      "recall@10": 0.5032246376811595,
+      "ndcg@10": 0.43143217093189595
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.3824637681159419,
+      "recall@10": 0.47891304347826097,
+      "ndcg@10": 0.4085381702553057,
+      "candidate_n": 50,
+      "rrf_c": 20
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.36623188405797097,
+      "recall@10": 0.46648550724637694,
+      "ndcg@10": 0.399356741886956,
+      "candidate_n": 50,
+      "rrf_c": 60
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.3640579710144927,
+      "recall@10": 0.466485507246377,
+      "ndcg@10": 0.39775470897403414,
+      "candidate_n": 50,
+      "rrf_c": 100
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.3857246376811594,
+      "recall@10": 0.48768115942028994,
+      "ndcg@10": 0.4133770260968715,
+      "candidate_n": 100,
+      "rrf_c": 20
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.36804347826086947,
+      "recall@10": 0.47855072463768134,
+      "ndcg@10": 0.40499537284990683,
+      "candidate_n": 100,
+      "rrf_c": 60
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.3667028985507245,
+      "recall@10": 0.47565217391304354,
+      "ndcg@10": 0.4019671254800516,
+      "candidate_n": 100,
+      "rrf_c": 100
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.38195652173913036,
+      "recall@10": 0.4910144927536232,
+      "ndcg@10": 0.4145823145384035,
+      "candidate_n": 200,
+      "rrf_c": 20
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.3670652173913042,
+      "recall@10": 0.4817028985507248,
+      "ndcg@10": 0.40607160866975195,
+      "candidate_n": 200,
+      "rrf_c": 60
+    },
+    {
+      "method": "rrf",
+      "recall@5": 0.3661594202898549,
+      "recall@10": 0.47771739130434804,
+      "ndcg@10": 0.4026748228892927,
+      "candidate_n": 200,
+      "rrf_c": 100
+    }
+  ],
+  "best": {
+    "candidate_n": 200,
+    "rrf_c": 20,
+    "ndcg@10": 0.4145823145384035,
+    "recall@10": 0.4910144927536232
+  }
+}

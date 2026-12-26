@@ -4,7 +4,29 @@
 
 ## 與 HW3 的關係
 
-依 [HW3 差異文件](docs/hw3_diff.md)，系統保留小寫 `[A-Za-z0-9]+` 斷詞、不移除停用詞、不做 stemming 或 lemmatization、`(1 + ln(tf)) * ln(N / df)` 權重、cosine 相似度和 `(-score, doc_id)` 平手排序；RAG 保留 `llama3.1:8b`、temperature 0.1 及 no-RAG 對照。變更包括停用將一般英文 `and`、`or`、`not` 誤判為布林查詢的機制，以 SQLite 文件 ID 查詢保留排名，使用稀疏索引，加入上下文預算、截斷提示、證據分隔和引用 ID 驗證，並移除 HW3 學號規則。該文件末段「尚未實作」是初始骨架時的歷史描述；目前程式已包含相關元件。
+依 [HW3 差異文件](docs/hw3_diff.md)，系統保留小寫 `[A-Za-z0-9]+` 斷詞、不移除停用詞、不做 stemming 或 lemmatization、`(1 + ln(tf)) * ln(N / df)` 權重、cosine 相似度和 `(-score, doc_id)` 平手排序；RAG 保留 `llama3.1:8b`、temperature 0.1 及 no-RAG 對照。變更包括停用將一般英文 `and`、`or`、`not` 誤判為布林查詢的機制，以 SQLite 文件 ID 查詢保留排名，使用稀疏索引，加入上下文預算、截斷提示、證據分隔和引用 ID 驗證，並移除 HW3 學號規則。目前程式已包含相關元件。
+
+## 資料集與模型外部連結（不納入 Git）
+
+| 資源 | 大小與取得方式 |
+| --- | --- |
+| [mteb/climate-fever](https://huggingface.co/datasets/mteb/climate-fever) | 原始資料約 3.26 GB；由 `python -m src.data.prepare` 自動下載 |
+| [tdiggelm/climate_fever](https://huggingface.co/datasets/tdiggelm/climate_fever) | 由 `python -m src.evaluation.stance_eval` 自動下載 |
+| [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | 約 130 MB；由 Dense retriever 自動下載 |
+| [cross-encoder/ms-marco-MiniLM-L-6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2) | 約 90 MB；選配 Reranker，按需自動下載 |
+| [MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli) | 約 370 MB；選配 NLI stance classifier，按需自動下載 |
+| [llama3.1:8b](https://ollama.com/library/llama3.1:8b) | 約 4.9 GB；透過 `ollama pull llama3.1:8b` 安裝 |
+
+### （選配）預建子集與索引快速下載
+
+`data/`（約 74 MB）與 `indexes/`（約 97 MB）不納入 Git。維護者可將 `climate-rag-subset_main-assets.tar.gz` 上傳至 **GitHub Releases** 或 **Google Drive**，並在此貼上連結：&lt;在此填入 GitHub Release 或 Google Drive 連結&gt;。
+
+下載後在專案根目錄解壓，即可啟動 Streamlit，無須重新下載資料或建立索引（仍需安裝相依套件及所需模型）：
+
+```bash
+tar -xzf climate-rag-subset_main-assets.tar.gz
+streamlit run src/app/streamlit_app.py
+```
 
 ## 安裝與重現
 
@@ -47,7 +69,7 @@ python -m src.rag.pipeline --config config/subset_main.yaml --mode rrf --query "
 streamlit run src/app/streamlit_app.py
 ```
 
-單題 CLI 的 RRF 使用設定檔參數；介面若找到 tuning 檔會載入其最佳參數。現有 [RAG pilot 紀錄](experiments/rag_eval_pilot/rag_eval_results.jsonl) 與 [摘要](experiments/rag_eval_pilot/rag_eval_summary.json) 沒有保存對應的 pilot 摘要產生腳本，無法聲稱可完整重建原 pilot。下列命令以原紀錄中的題目重跑四個模式，使用 dev tuning 的 RRF 參數，輸出到新目錄；生成結果與原摘要不保證相同。批次程式會跳過已存在的題目／模式，需重新生成時請使用新的輸出路徑。
+單題 CLI 的 RRF 使用設定檔參數；介面若找到 tuning 檔會載入其最佳參數。`src.rag.pipeline.summarize_rag_eval_jsonl` 可直接從 JSONL 輸出產生 `rag_eval_summary.json`；現有 [RAG pilot 紀錄](experiments/rag_eval_pilot/rag_eval_results.jsonl) 與 [摘要](experiments/rag_eval_pilot/rag_eval_summary.json) 可供參考。下列命令以原紀錄中的題目重跑四個模式，使用 dev tuning 的 RRF 參數，輸出到新目錄；生成結果與原摘要不保證相同。批次程式會跳過已存在的題目／模式，需重新生成時請使用新的輸出路徑。
 
 ```bash
 python - <<'PY'

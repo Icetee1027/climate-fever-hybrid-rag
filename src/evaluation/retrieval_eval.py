@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import os
 import platform
 import statistics
 import time
@@ -37,11 +38,11 @@ def evaluate_retrieval(queries: list[dict], qrels: list[dict], retrievers: dict,
     """Evaluate supplied retrievers against the same query set and qrels."""
     if top_k < 10 or latency_sample < 0 or latency_repeats < 0:
         raise ValueError("top_k must be at least 10; latency sample and repeats must be nonnegative")
-    if set(retrievers) != {"tfidf", "dense", "rrf"}:
-        raise ValueError("retrievers must contain tfidf, dense, and rrf")
+    if set(retrievers) not in ({"tfidf", "dense", "rrf"}, {"tfidf", "dense", "rrf", "weighted_rrf"}):
+        raise ValueError("retrievers must contain tfidf, dense, rrf, and optionally weighted_rrf")
     if len({q["query_id"] for q in queries}) != len(queries):
         raise ValueError("query IDs must be unique")
-    methods = ("tfidf", "dense", "rrf")
+    methods = tuple(method for method in ("tfidf", "dense", "rrf", "weighted_rrf") if method in retrievers)
     latency = {}
     for method in methods:
         cold, warm = [], []
@@ -63,7 +64,7 @@ def evaluate_retrieval(queries: list[dict], qrels: list[dict], retrievers: dict,
             rankings[method][query["query_id"]] = [result.doc_id for result in retrievers[method].search(query["text"], top_k)]
     quality = {method: evaluate_rankings(rankings[method], qrel_map) for method in methods}
     rows = []
-    cases = {key: [] for key in ("dense_beats_tfidf", "tfidf_beats_dense", "rrf_beats_both", "all_failed_top10")}
+    cases = {key: [] for key in ("dense_beats_tfidf", "tfidf_beats_dense", "rrf_beats_both", "weighted_rrf_beats_dense", "all_failed_top10")}
     for query in queries:
         qid = query["query_id"]
         row = {"query_id": qid, "text": query["text"], "methods": {
@@ -77,16 +78,18 @@ def evaluate_retrieval(queries: list[dict], qrels: list[dict], retrievers: dict,
         if scores["dense"] > scores["tfidf"]: categories.append("dense_beats_tfidf")
         if scores["tfidf"] > scores["dense"]: categories.append("tfidf_beats_dense")
         if scores["rrf"] > max(scores["tfidf"], scores["dense"]): categories.append("rrf_beats_both")
+        if "weighted_rrf" in scores and scores["weighted_rrf"] > scores["dense"]: categories.append("weighted_rrf_beats_dense")
         if all(scores[method] == 0 for method in methods): categories.append("all_failed_top10")
         for category in categories:
             if len(cases[category]) < 5:
                 cases[category].append(row)
-    summary = {"config": config_metadata or {}, "hardware": {"platform": platform.platform(),
+    summary = {"config": _relative_metadata(config_metadata or {}), "hardware": {"platform": platform.platform(),
                "machine": platform.machine(), "processor": platform.processor()},
                "quality": quality, "index_cost": index_stats,
-               "latency": {"methodology": "First call per query is cold; subsequent calls immediately repeat the same query in the same loaded process. No cache flush or process restart; methods run tfidf, dense, rrf in order and RRF shares component retrievers. Timing includes the full search call, excludes index loading.",
+               "latency": {"methodology": "First call per query is cold; subsequent calls immediately repeat the same query in the same loaded process. No cache flush or process restart; methods run in tfidf, dense, rrf, weighted_rrf order when present; fusion retrievers share component retrievers. Timing includes the full search call, excludes index loading.",
                            "sample_selection": "first queries in split file order", "sample_size": min(latency_sample, len(queries)),
                            "warm_repeats_per_query": latency_repeats, "methods": latency}}
+    summary = _relative_metadata(summary)
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     for filename, data in (("summary.json", summary), ("case_analysis.json", cases)):
@@ -95,16 +98,31 @@ def evaluate_retrieval(queries: list[dict], qrels: list[dict], retrievers: dict,
         for row in rows:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
     with (output / "summary.csv").open("w", encoding="utf-8", newline="") as stream:
-        fields = ["method", "recall@5", "recall@10", "ndcg@10", "cold_mean_ms", "cold_p50_ms", "cold_p95_ms", "warm_mean_ms", "warm_p50_ms", "warm_p95_ms", "build_time_sec", "index_size_bytes", "device", "platform", "truncated_docs"]
+        fields = ["method", "recall@5", "ndcg@5", "recall@10", "ndcg@10", "cold_mean_ms", "cold_p50_ms", "cold_p95_ms", "warm_mean_ms", "warm_p50_ms", "warm_p95_ms", "build_time_sec", "index_size_bytes", "device", "platform", "truncated_docs"]
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         for method in methods:
             stats = index_stats.get(method, {})
-            record = {"method": method, **{key: quality[method]["metrics"][key] for key in ("recall@5", "recall@10", "ndcg@10")}}
+            record = {"method": method, **{key: quality[method]["metrics"][key] for key in ("recall@5", "ndcg@5", "recall@10", "ndcg@10")}}
             record.update({f"{kind}_{metric}": latency[method][kind][metric] for kind in ("cold", "warm") for metric in ("mean_ms", "p50_ms", "p95_ms")})
             record.update({key: stats.get(key) for key in ("build_time_sec", "index_size_bytes", "device", "platform", "truncated_docs")})
             writer.writerow(record)
     return summary
+
+
+def _relative_metadata(value):
+    """Avoid persisting machine-specific absolute paths in evaluation metadata."""
+    if isinstance(value, dict):
+        return {key: _relative_metadata(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_relative_metadata(item) for item in value]
+    if isinstance(value, str) and os.path.isabs(value):
+        parts = Path(value).parts
+        for marker in ("data", "indexes"):
+            if marker in parts:
+                return str(Path(*parts[len(parts) - 1 - parts[::-1].index(marker):]))
+        return os.path.relpath(value)
+    return value
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -123,8 +141,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     config = load_config(args.config)
     settings = {}
+    tuning = {}
     if args.rrf_tuning_file:
-        settings = json.loads(Path(args.rrf_tuning_file).read_text(encoding="utf-8"))["best"]
+        tuning = json.loads(Path(args.rrf_tuning_file).read_text(encoding="utf-8"))
+        settings = tuning["best"]
     candidate_n = args.candidate_n if args.candidate_n is not None else settings.get("candidate_n")
     rrf_c = args.rrf_c if args.rrf_c is not None else settings.get("rrf_c")
     if candidate_n is None or rrf_c is None:
@@ -138,13 +158,19 @@ def main(argv: list[str] | None = None) -> None:
         tfidf = TfidfRetriever.load(index_dir / "tfidf", store)
         dense = DenseRetriever.load(index_dir / "dense", store)
         rrf = RrfRetriever(tfidf, dense, candidate_n=candidate_n, rrf_c=rrf_c)
-        evaluate_retrieval(queries, qrels, {"tfidf": tfidf, "dense": dense, "rrf": rrf}, stats,
+        retrievers = {"tfidf": tfidf, "dense": dense, "rrf": rrf}
+        if "best_weighted" in tuning:
+            weighted = tuning["best_weighted"]
+            retrievers["weighted_rrf"] = RrfRetriever(
+                tfidf, dense, candidate_n=weighted["candidate_n"], rrf_c=weighted["rrf_c"],
+                weights=weighted["weights"], name="weighted_rrf")
+        evaluate_retrieval(queries, qrels, retrievers, stats,
                            args.output_dir, top_k=args.top_k, latency_sample=args.latency_sample,
                            latency_repeats=args.latency_repeats,
-                           config_metadata={"config_path": args.config, "config": config, "split": args.split,
+                           config_metadata=_relative_metadata({"config_path": args.config, "config": config, "split": args.split,
                                             "data_dir": str(data_dir), "index_dir": str(index_dir),
                                             "rrf_tuning_file": args.rrf_tuning_file, "candidate_n": candidate_n,
-                                            "rrf_c": rrf_c, "top_k": args.top_k})
+                                            "rrf_c": rrf_c, "weighted_rrf": tuning.get("best_weighted"), "top_k": args.top_k}))
 
 
 if __name__ == "__main__":

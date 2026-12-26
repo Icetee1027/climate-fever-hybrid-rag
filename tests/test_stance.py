@@ -126,3 +126,84 @@ def test_transformers_backend_detects_pair_truncation(monkeypatch):
     assert backend.last_truncated == [True, False, False, True, False]
     backend.predict_proba([("one", "claim")])
     assert backend.last_truncated == [False]
+
+
+def test_question_detection_and_low_relevance_guardrails():
+    from src.rag.stance import guard_stance_judgments, is_low_relevance_result, is_question_query
+
+    assert is_question_query("Can I use air fryer parchment paper in a microwave to bake a chocolate cake?")
+    assert is_question_query("How do I reverse a linked list in Python")
+    assert is_question_query("Does solar activity cause global warming?")
+    assert not is_question_query("Human activity is causing global warming.")
+    assert not is_question_query("May 2018 marked the 401st straight month of global temperatures exceeding the average.")
+    assert not is_question_query("When CO2 was higher in the past, the sun was cooler.")
+    assert not is_question_query("What they find is sea level rise has been steadily accelerating.")
+
+    assert is_low_relevance_result("weighted_rrf+rerank", -5.48, {"dense": 0.699})
+    assert not is_low_relevance_result("weighted_rrf+rerank", 2.12, {"dense": 0.78})
+    assert is_low_relevance_result("dense", 0.699)
+    assert not is_low_relevance_result("dense", 0.762)
+    assert is_low_relevance_result("weighted_rrf", 0.016, {"tfidf": 0.18, "dense": 0.68})
+    assert not is_low_relevance_result("weighted_rrf", 0.016, {"tfidf": 0.25, "dense": 0.80})
+    assert is_low_relevance_result("tfidf", 0.185)
+    assert not is_low_relevance_result("tfidf", 0.35)
+
+    # Question query skips NLI completely and routes every doc to not_enough_info.
+    backend = FakeNliBackend()
+    classifier = StanceClassifier(backend)
+    docs = [
+        {"doc_id": "Microwave_oven", "rank": 1, "text": "A microwave oven...", "method": "dense", "score": 0.85},
+        {"doc_id": "Confetti", "rank": 2, "text": "Confetti are small pieces...", "method": "dense", "score": 0.80},
+    ]
+    q_judgments = guard_stance_judgments("Can I use air fryer parchment paper in a microwave?", docs, classifier)
+    assert backend.pairs == []
+    assert [j.label for j in q_judgments] == ["not_enough_info", "not_enough_info"]
+    assert all(not j.is_model_prediction for j in q_judgments)
+
+    # Statement query routes only low-relevance docs to not_enough_info, preserving normal NLI on relevant docs.
+    mixed_docs = [
+        {"doc_id": "Good_doc", "rank": 1, "text": "Relevant climate evidence.", "method": "dense", "score": 0.82},
+        {"doc_id": "Noise_doc", "rank": 2, "text": "Unrelated noise.", "method": "dense", "score": 0.62},
+    ]
+    mixed = guard_stance_judgments("Human activity is causing global warming.", mixed_docs, classifier)
+    assert len(backend.pairs) == 1
+    assert mixed[0].label == "likely_supports" and mixed[0].is_model_prediction
+    assert mixed[1].label == "not_enough_info" and not mixed[1].is_model_prediction
+
+
+def test_rag_prompt_low_relevance_background_guard():
+    from src.app import ClimateRagAppService
+    from src.rag import RagPipeline
+
+    class DummyRetriever:
+        method_name = "weighted_rrf+rerank"
+        def search(self, query, top_k=5):
+            return [SearchResult("Microwave_oven", 1, -5.48, "A microwave oven heats food.",
+                                 "weighted_rrf+rerank", "Microwave oven",
+                                 {"dense": 1}, {"dense": 0.699})]
+
+    class CapturingLLM:
+        model = "fake"
+        temperature = 0.1
+        def __init__(self):
+            self.prompts = []
+        def generate(self, prompt):
+            self.prompts.append(prompt)
+            return "The provided evidence does not contain relevant information."
+        def check_health(self):
+            return {"reachable": True, "model_available": True}
+
+    llm = CapturingLLM()
+    pipeline = RagPipeline({"rrf": DummyRetriever()}, llm, {"max_doc_chars": 1500, "max_context_chars": 8000})
+    resp = pipeline.run("Can I use air fryer parchment paper in a microwave?", "rrf", top_k=5)
+    assert resp.context_meta["low_relevance"] is True
+    assert "Retrieval similarity is very low" in resp.prompt
+
+    service = ClimateRagAppService(retrievers={"weighted_rrf": DummyRetriever()}, llm_client=llm,
+                                   config={"rag": {"max_doc_chars": 1500, "max_context_chars": 8000}})
+    out = service.run_query("Can I use air fryer parchment paper in a microwave?", "weighted_rrf",
+                            top_k=5, run_llm=False, enable_stance=True)
+    assert out["context_meta"]["low_relevance"] is True
+    assert len(out["stance_groups"]["likely_supports"]["items"]) == 0
+    assert len(out["stance_groups"]["likely_refutes"]["items"]) == 0
+    assert len(out["stance_groups"]["not_enough_info"]["items"]) == 1

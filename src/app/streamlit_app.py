@@ -887,7 +887,8 @@ def show_stance_panel(result):
                         f'**#{item["rank"]} · {html.escape(str(item["doc_id"]))}**{trunc_badge}',
                         unsafe_allow_html=True,
                     )
-                    st.progress(min(max(float(item["confidence"]), 0.0), 1.0), text=f"信心度 {item['confidence']:.0%}")
+                    if item.get("is_model_prediction", True):
+                        st.progress(min(max(float(item["confidence"]), 0.0), 1.0), text=f"信心度 {item['confidence']:.0%}")
                     st.caption(item["reason"])
                     with st.expander("展開原文"):
                         st.write(item["text"])

@@ -11,6 +11,7 @@ import time
 from src.rag.citation import validate_citations
 from src.rag.ollama_client import OllamaClient, OllamaError
 from src.rag.prompt import ContextDoc, build_no_rag_prompt, build_rag_prompt, prepare_context_docs
+from src.rag.stance import is_low_relevance_result
 from src.retrieval.base import Retriever
 
 
@@ -66,7 +67,11 @@ class RagPipeline:
                 response.status = "no_results"
                 response.answer = "No retrieved evidence is available to answer the question."
                 return response
-            response.prompt = build_rag_prompt(query, response.context_docs)
+            all_low_relevance = bool(results) and all(
+                is_low_relevance_result(item.method, item.score, item.component_scores) for item in results
+            )
+            response.context_meta["low_relevance"] = all_low_relevance
+            response.prompt = build_rag_prompt(query, response.context_docs, low_relevance=all_low_relevance)
         start = time.perf_counter()
         try:
             response.answer = self.llm_client.generate(response.prompt)

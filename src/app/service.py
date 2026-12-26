@@ -152,7 +152,12 @@ class ClimateRagAppService:
                 cfg = self.pipeline.config
                 docs, meta = prepare_context_docs(found, cfg.get("max_doc_chars", 1500), cfg.get("max_context_chars", 8000))
                 if docs:
-                    prompt = build_rag_prompt(query, docs)
+                    from src.rag.stance import is_low_relevance_result
+                    all_low_rel = bool(found) and all(
+                        is_low_relevance_result(item.method, item.score, item.component_scores) for item in found
+                    )
+                    meta["low_relevance"] = all_low_rel
+                    prompt = build_rag_prompt(query, docs, low_relevance=all_low_rel)
             result = {"query": query, "mode": mode, "status": "no_results" if mode != "no_rag" and not docs else "retrieval_only",
                       "answer": "", "error_message": None, "prompt": prompt, "context_docs": [doc.to_dict() for doc in docs],
                       "context_meta": meta, "citation_check": None, "retrieval_latency_ms": elapsed, "generation_latency_ms": 0.0,
@@ -166,11 +171,21 @@ class ClimateRagAppService:
                     card["component_ranks"] = item.component_ranks
                     card["component_scores"] = item.component_scores
         if enable_stance and mode != "no_rag":
-            from src.rag import StanceClassifier, group_by_stance
+            from src.rag import StanceClassifier, group_by_stance, guard_stance_judgments
             if self._stance_classifier is None:
                 self._stance_classifier = StanceClassifier()
-            docs = [{"doc_id": card["doc_id"], "rank": card["rank"], "text": card["provided_text"]} for card in cards]
-            result["stance_groups"] = group_by_stance(self._stance_classifier.classify_batch(query, docs))
+            docs = [
+                {
+                    "doc_id": card["doc_id"],
+                    "rank": card["rank"],
+                    "text": card["provided_text"],
+                    "method": card["method"],
+                    "score": card["score"],
+                    "component_scores": card.get("component_scores"),
+                }
+                for card in cards
+            ]
+            result["stance_groups"] = group_by_stance(guard_stance_judgments(query, docs, self._stance_classifier))
         result["evidence_cards"] = cards
         return result
 

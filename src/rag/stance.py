@@ -1,6 +1,7 @@
 """Evidence-level NLI stance predictions for retrieved documents."""
 
 from dataclasses import asdict, dataclass
+import re
 from typing import Any, Protocol
 
 from src.retrieval.base import SearchResult
@@ -12,6 +13,45 @@ LABEL_ZH = {
 }
 DISCLAIMER = "以上立場標籤為模型自動判斷，非人工真實標註；空類別僅代表目前檢索結果未找到，不代表該立場不存在。"
 NLI_TO_STANCE = {"entailment": "likely_supports", "contradiction": "likely_refutes", "neutral": "not_enough_info"}
+
+RERANK_RELEVANCE_MIN = -4.0
+DENSE_RELEVANCE_MIN = 0.70
+TFIDF_RELEVANCE_MIN = 0.20
+
+_AUX_QUESTION_RE = re.compile(
+    r"^(can|could|would|should|is|are|am|was|were|do|does|did|will|might)\b"
+    r"|^may\s+(i|we|you|they|he|she|it|one|there)\b",
+    re.IGNORECASE,
+)
+_WH_QUESTION_RE = re.compile(
+    r"^(what|why|how|where|when|who|whom|whose|which)\s+"
+    r"(is|are|am|was|were|do|does|did|can|could|will|would|should|have|has|had|many|much|long|far|often)\b",
+    re.IGNORECASE,
+)
+
+
+def is_question_query(text: str) -> bool:
+    """Detect interrogative queries that should not be fed directly to claim-trained NLI."""
+    cleaned = text.strip()
+    if not cleaned:
+        return False
+    if cleaned.endswith(("?", "？")):
+        return True
+    return bool(_AUX_QUESTION_RE.match(cleaned) or _WH_QUESTION_RE.match(cleaned))
+
+
+def is_low_relevance_result(method: str, score: float, component_scores: dict[str, float] | None = None) -> bool:
+    """Check whether a retrieved document falls below the background relevance floor."""
+    method_name = (method or "").lower()
+    if "+rerank" in method_name:
+        return float(score) < RERANK_RELEVANCE_MIN
+    if method_name == "dense":
+        return float(score) < DENSE_RELEVANCE_MIN
+    if component_scores and "dense" in component_scores:
+        return float(component_scores["dense"]) < DENSE_RELEVANCE_MIN
+    if method_name == "tfidf":
+        return float(score) < TFIDF_RELEVANCE_MIN
+    return False
 
 
 @dataclass(frozen=True)
@@ -110,6 +150,59 @@ class StanceClassifier:
             if not group["items"]:
                 group["empty_message"] = "目前未找到"
         return groups
+
+
+def guard_stance_judgments(query: str, docs: list[dict[str, Any]],
+                           classifier: StanceClassifier) -> list[StanceJudgment]:
+    """Run NLI stance classification with silent question and low-relevance guardrails."""
+    if not docs:
+        return []
+    if is_question_query(query):
+        return [
+            StanceJudgment(
+                doc_id=str(doc.get("doc_id", "")),
+                rank=int(doc.get("rank", idx)),
+                label="not_enough_info",
+                label_zh=LABEL_ZH["not_enough_info"],
+                confidence=0.0,
+                reason="查詢為問句形式，未進行極性判斷",
+                model_name="guardrail:question",
+                is_model_prediction=False,
+                text=str(doc.get("text", "")),
+                was_truncated=False,
+            )
+            for idx, doc in enumerate(docs, start=1)
+        ]
+
+    guarded: dict[int, StanceJudgment] = {}
+    eligible_indices: list[int] = []
+    eligible_docs: list[dict[str, Any]] = []
+    for idx, doc in enumerate(docs):
+        if "method" in doc and "score" in doc and is_low_relevance_result(
+            str(doc["method"]), float(doc["score"]), doc.get("component_scores")
+        ):
+            guarded[idx] = StanceJudgment(
+                doc_id=str(doc.get("doc_id", "")),
+                rank=int(doc.get("rank", idx + 1)),
+                label="not_enough_info",
+                label_zh=LABEL_ZH["not_enough_info"],
+                confidence=0.0,
+                reason="檢索相關性不足，未進行極性判斷",
+                model_name="guardrail:low_relevance",
+                is_model_prediction=False,
+                text=str(doc.get("text", "")),
+                was_truncated=False,
+            )
+        else:
+            eligible_indices.append(idx)
+            eligible_docs.append(doc)
+
+    if eligible_docs:
+        predicted = classifier.classify_batch(query, eligible_docs)
+        for idx, judgment in zip(eligible_indices, predicted):
+            guarded[idx] = judgment
+
+    return [guarded[idx] for idx in range(len(docs))]
 
 
 def group_by_stance(judgments: list[StanceJudgment]) -> dict[str, dict[str, Any]]:

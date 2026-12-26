@@ -85,6 +85,9 @@ def build_theme_css(dark: bool) -> str:
             "stance_ref_fg": "#FDA4AF",
             "stance_nei_bg": "#1E293B",
             "stance_nei_fg": "#CBD5E1",
+            "toggle_off_bg": "#334155",
+            "toggle_off_bd": "#64748B",
+            "toggle_knob": "#F8FAFC",
             "shadow": "0 4px 16px rgba(0, 0, 0, 0.35)",
         }
     else:
@@ -121,6 +124,9 @@ def build_theme_css(dark: bool) -> str:
             "stance_ref_fg": "#9F1239",
             "stance_nei_bg": "#F1F5F9",
             "stance_nei_fg": "#334155",
+            "toggle_off_bg": "#CBD5E1",
+            "toggle_off_bd": "#94A3B8",
+            "toggle_knob": "#FFFFFF",
             "shadow": "0 2px 10px rgba(15, 23, 42, 0.04)",
         }
 
@@ -141,14 +147,36 @@ def build_theme_css(dark: bool) -> str:
     --cr-shadow: {v['shadow']};
   }}
 
-  /* Global app + sticky header + sidebar surfaces */
+  /* Global app + transparent compact header + sidebar surfaces */
   .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     background-color: var(--cr-bg) !important;
     color: var(--cr-text) !important;
   }}
   [data-testid="stHeader"] {{
-    background-color: var(--cr-bg) !important;
-    border-bottom: 1px solid var(--cr-border);
+    background-color: transparent !important;
+    border-bottom: none !important;
+    height: 2.6rem !important;
+  }}
+  [data-testid="stToolbar"] {{
+    top: 0.35rem !important;
+    right: 0.75rem !important;
+  }}
+  /* Make collapsed sidebar reopen button (>>) clearly visible in both themes */
+  .stApp [data-testid="stExpandSidebarButton"],
+  .stApp [data-testid="collapsedControl"],
+  .stApp [data-testid="stHeader"] button {{
+    color: var(--cr-text) !important;
+    background-color: var(--cr-surface-2) !important;
+    border: 1px solid var(--cr-border-strong) !important;
+    border-radius: 8px !important;
+  }}
+  .stApp [data-testid="stExpandSidebarButton"] svg,
+  .stApp [data-testid="stExpandSidebarButton"] span,
+  .stApp [data-testid="collapsedControl"] svg,
+  .stApp [data-testid="stHeader"] svg,
+  .stApp [data-testid="stSidebarCollapseButton"] svg {{
+    color: var(--cr-text) !important;
+    fill: var(--cr-text) !important;
   }}
   [data-testid="stSidebar"], [data-testid="stSidebar"] > div:first-child {{
     background-color: var(--cr-sidebar-bg) !important;
@@ -167,9 +195,9 @@ def build_theme_css(dark: bool) -> str:
     color: var(--cr-text-subtle) !important;
   }}
 
-  /* Safe top padding so title NEVER clips beneath Streamlit sticky header */
+  /* Tight balanced top spacing: zero wasted empty strip, zero title clipping */
   .block-container {{
-    padding-top: 4.1rem !important;
+    padding-top: 2.1rem !important;
     padding-bottom: 2.5rem !important;
     max-width: 1380px;
   }}
@@ -195,21 +223,208 @@ def build_theme_css(dark: bool) -> str:
     color: var(--cr-text-subtle) !important;
     -webkit-text-fill-color: var(--cr-text-subtle) !important;
   }}
-  /* Selectbox & BaseWeb dropdown menu */
-  [data-baseweb="select"] > div,
-  [data-baseweb="select"] > div > div {{
+  /* Selectbox & dropdown menu (covers both React Aria data-rac and BaseWeb) */
+  .stApp [data-testid="stSelectbox"] div[role="group"][data-rac],
+  .stApp [data-testid="stSelectbox"] div[role="group"],
+  .stApp [data-testid="stSelectbox"] [data-baseweb="select"],
+  .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+  .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div > div {{
     background-color: var(--cr-surface-2) !important;
     color: var(--cr-text) !important;
     border-color: var(--cr-border-strong) !important;
   }}
-  [data-baseweb="select"] span,
-  [data-baseweb="select"] div,
-  [data-baseweb="select"] input {{
-    color: var(--cr-text) !important;
+  .stApp [data-testid="stSelectbox"] div[role="group"][data-rac] {{
+    border: 1px solid var(--cr-border-strong) !important;
   }}
-  [data-baseweb="select"] svg {{
+  .stApp [data-testid="stSelectbox"] input[role="combobox"],
+  .stApp [data-testid="stSelectbox"] input[role="combobox"][data-rac] {{
+    background-color: transparent !important;
+    color: var(--cr-text) !important;
+    -webkit-text-fill-color: var(--cr-text) !important;
+  }}
+  .stApp [data-testid="stSelectbox"] button[aria-haspopup="listbox"],
+  .stApp [data-testid="stSelectbox"] button[aria-label="Open"] {{
+    background-color: transparent !important;
+    color: var(--cr-text-muted) !important;
+    border: none !important;
+  }}
+  .stApp [data-testid="stSelectbox"] button[aria-haspopup="listbox"] svg,
+  .stApp [data-testid="stSelectbox"] button[aria-label="Open"] svg,
+  .stApp [data-testid="stSelectbox"] [data-baseweb="select"] svg {{
     fill: var(--cr-text-muted) !important;
     color: var(--cr-text-muted) !important;
+  }}
+  .stApp [data-testid="stSelectbox"] [data-baseweb="select"] * {{
+    color: var(--cr-text) !important;
+    background-color: transparent !important;
+  }}
+  .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
+    background-color: var(--cr-surface-2) !important;
+  }}
+  /* React Aria virtual dropdown portal (renders outside .stApp under body) */
+  div[data-testid="stSelectboxVirtualDropdown"],
+  div[data-testid="stSelectboxVirtualDropdown"] div[role="listbox"],
+  div[role="listbox"][data-rac],
+  [data-testid="stMainMenuPopover"] {{
+    background-color: var(--cr-surface) !important;
+    border: 1px solid var(--cr-border-strong) !important;
+    color: var(--cr-text) !important;
+    box-shadow: var(--cr-shadow) !important;
+  }}
+  div[data-testid="stSelectboxVirtualDropdown"] div[role="option"],
+  div[role="option"][data-rac] {{
+    background-color: var(--cr-surface) !important;
+    color: var(--cr-text-body) !important;
+  }}
+  div[data-testid="stSelectboxVirtualDropdown"] div[role="option"] *,
+  div[role="option"][data-rac] * {{
+    color: inherit !important;
+  }}
+  div[data-testid="stSelectboxVirtualDropdown"] div[role="option"]:hover,
+  div[data-testid="stSelectboxVirtualDropdown"] div[role="option"][data-focused="true"],
+  div[data-testid="stSelectboxVirtualDropdown"] div[role="option"][data-selected="true"],
+  div[data-testid="stSelectboxVirtualDropdown"] div[role="option"][aria-selected="true"],
+  div[role="option"][data-rac]:hover,
+  div[role="option"][data-rac][data-focused="true"],
+  div[role="option"][data-rac][data-selected="true"],
+  div[role="option"][data-rac][aria-selected="true"] {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text) !important;
+  }}
+  div[data-testid="stSelectboxVirtualDropdown"] div[data-item-hl] {{
+    background-color: transparent !important;
+  }}
+  /* Checkboxes, radios & OFF-state toggles (React Aria data-rac: label > span(hidden input) + div:first-of-type(control) + div(label)) */
+  .stApp [data-testid="stCheckbox"] label[data-rac]:not([data-selected="true"]) > div:first-of-type:not([data-testid="stWidgetLabel"]):not(:has(> div)) {{
+    background-color: var(--cr-surface-2) !important;
+    border: 1.5px solid var(--cr-border-strong) !important;
+  }}
+  .stApp [data-testid="stCheckbox"] label[data-rac][data-selected="true"] > div:first-of-type:not([data-testid="stWidgetLabel"]):not(:has(> div)) {{
+    background-color: var(--cr-accent) !important;
+    border-color: var(--cr-accent) !important;
+  }}
+  .stApp [data-testid="stCheckbox"] label[data-rac]:not([data-selected="true"]) > div:first-of-type:not([data-testid="stWidgetLabel"]):has(> div) {{
+    background-color: {v['toggle_off_bg']} !important;
+    border: 1px solid {v['toggle_off_bd']} !important;
+  }}
+  .stApp [data-testid="stCheckbox"] label[data-rac]:not([data-selected="true"]) > div:first-of-type:not([data-testid="stWidgetLabel"]):has(> div) > div {{
+    background-color: {v['toggle_knob']} !important;
+  }}
+  .stApp [data-testid="stCheckbox"] label[data-rac][data-selected="true"] > div:first-of-type:not([data-testid="stWidgetLabel"]):has(> div) {{
+    background-color: var(--cr-accent) !important;
+    border: 1px solid var(--cr-accent) !important;
+  }}
+  .stApp [data-testid="stRadioOption"][data-rac]:not([data-selected="true"]) > div > div:first-child {{
+    background-color: var(--cr-surface-2) !important;
+    border: 1.5px solid var(--cr-border-strong) !important;
+  }}
+  .stApp [data-testid="stRadioOption"][data-rac]:not([data-selected="true"]) > div > div:first-child > div {{
+    background-color: transparent !important;
+  }}
+  .stApp [data-testid="stRadioOption"][data-rac][data-selected="true"] > div > div:first-child {{
+    background-color: var(--cr-accent) !important;
+    border-color: var(--cr-accent) !important;
+  }}
+  .stApp [data-baseweb="checkbox"] > div:first-child {{
+    background-color: {v['toggle_off_bg']} !important;
+    border: 1px solid {v['toggle_off_bd']} !important;
+  }}
+  .stApp [data-baseweb="checkbox"]:has(input:checked) > div:first-child {{
+    background-color: var(--cr-accent) !important;
+    border-color: var(--cr-accent) !important;
+  }}
+  /* Inline code tags (e.g., subset_main, experiments/charts/) */
+  .stApp code {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-accent) !important;
+    border: 1px solid var(--cr-border) !important;
+    border-radius: 5px;
+    padding: 0.08rem 0.35rem;
+  }}
+  /* Vega chart hover toolbar & tooltip in dark/light themes */
+  .stApp [data-testid="stElementToolbar"],
+  .stApp [data-testid="stElementToolbar"] > div {{
+    background-color: var(--cr-surface-2) !important;
+    border: 1px solid var(--cr-border-strong) !important;
+    color: var(--cr-text) !important;
+  }}
+  .stApp [data-testid="stElementToolbar"] button,
+  .stApp [data-testid="stElementToolbar"] svg {{
+    color: var(--cr-text-body) !important;
+    fill: var(--cr-text-body) !important;
+  }}
+  #vg-tooltip-element.vg-tooltip {{
+    background-color: var(--cr-surface) !important;
+    color: var(--cr-text) !important;
+    border: 1px solid var(--cr-border-strong) !important;
+    box-shadow: var(--cr-shadow) !important;
+  }}
+  #vg-tooltip-element.vg-tooltip td.key {{
+    color: var(--cr-text-muted) !important;
+  }}
+  #vg-tooltip-element.vg-tooltip td.value {{
+    color: var(--cr-text) !important;
+  }}
+  /* Custom equal-height KPI cards (eliminates Streamlit light delta pill bug) */
+  .kpi-grid {{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin: 0.35rem 0 0.7rem 0;
+  }}
+  .kpi-grid-3 {{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin: 0.35rem 0 0.7rem 0;
+  }}
+  @media (max-width: 900px) {{
+    .kpi-grid, .kpi-grid-3 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  }}
+  .kpi-card {{
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+    border-left: 4px solid var(--cr-accent);
+    border-radius: 12px;
+    padding: 0.9rem 1.05rem;
+    box-shadow: var(--cr-shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 112px;
+  }}
+  .kpi-label {{
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cr-text-muted);
+    margin-bottom: 0.35rem;
+  }}
+  .kpi-value {{
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--cr-text);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }}
+  .kpi-sub {{
+    margin-top: 0.45rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0.14rem 0.55rem;
+    border-radius: 999px;
+    background: {v['ok_bg']};
+    color: {v['ok_fg']};
+  }}
+  .kpi-sub.neutral {{
+    background: {v['rank_chip_bg']};
+    color: {v['rank_chip_fg']};
+  }}
+  .kpi-sub.warn {{
+    background: {v['warn_bg']};
+    color: {v['warn_fg']};
   }}
   [data-baseweb="popover"],
   [data-baseweb="popover"] > div,
@@ -227,7 +442,7 @@ def build_theme_css(dark: bool) -> str:
     background-color: var(--cr-surface-2) !important;
     color: var(--cr-text) !important;
   }}
-  /* Containers, expanders, code blocks */
+  /* Containers, expanders, code blocks, alerts, custom themed tables */
   [data-testid="stVerticalBlockBorderWrapper"] {{
     background-color: var(--cr-surface);
     border-color: var(--cr-border) !important;
@@ -235,19 +450,89 @@ def build_theme_css(dark: bool) -> str:
   [data-testid="stExpander"],
   [data-testid="stExpander"] details {{
     background-color: var(--cr-surface) !important;
-    border-color: var(--cr-border) !important;
-    border-radius: 10px;
+    border: 1px solid var(--cr-border) !important;
+    border-radius: 10px !important;
+    overflow: hidden;
   }}
-  [data-testid="stExpander"] summary,
+  [data-testid="stExpander"] details > summary,
+  [data-testid="stExpander"] summary {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text) !important;
+    padding: 0.65rem 0.9rem !important;
+  }}
+  [data-testid="stExpander"] summary:hover {{
+    background-color: var(--cr-surface-2) !important;
+  }}
   [data-testid="stExpander"] summary p,
+  [data-testid="stExpander"] summary span,
   [data-testid="stExpander"] summary svg {{
-    color: var(--cr-text-body) !important;
+    color: var(--cr-text) !important;
     fill: var(--cr-text-muted) !important;
+  }}
+  [data-testid="stExpanderDetails"] {{
+    background-color: var(--cr-surface) !important;
+    color: var(--cr-text-body) !important;
+    border-top: 1px solid var(--cr-border) !important;
   }}
   [data-testid="stCode"], [data-testid="stCode"] pre, [data-testid="stCode"] code {{
     background-color: var(--cr-surface-2) !important;
     color: var(--cr-text-body) !important;
     border-color: var(--cr-border) !important;
+  }}
+  .stApp [data-testid="stAlert"],
+  .stApp [data-testid="stAlert"] > div,
+  .stApp [data-testid="stStatusWidget"] {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text) !important;
+    border: 1px solid var(--cr-border-strong) !important;
+    border-radius: 10px !important;
+  }}
+  .stApp [data-testid="stAlert"] p,
+  .stApp [data-testid="stAlert"] div {{
+    color: var(--cr-text) !important;
+  }}
+  .stApp [data-testid="stSpinner"] p {{
+    color: var(--cr-text-body) !important;
+  }}
+  .cr-table-wrap {{
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--cr-border);
+    border-radius: 10px;
+    background: var(--cr-surface);
+    margin: 0.35rem 0 0.65rem 0;
+  }}
+  table.cr-table {{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    color: var(--cr-text-body);
+  }}
+  table.cr-table thead th {{
+    background: var(--cr-surface-2);
+    color: var(--cr-text);
+    font-weight: 700;
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--cr-border-strong);
+    white-space: nowrap;
+  }}
+  table.cr-table tbody td {{
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--cr-border);
+    color: var(--cr-text-body);
+    vertical-align: top;
+  }}
+  table.cr-table tbody tr:last-child td {{
+    border-bottom: none;
+  }}
+  table.cr-table tbody tr:hover {{
+    background: var(--cr-surface-2);
+  }}
+  table.cr-table td.num, table.cr-table th.num {{
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }}
   [data-testid="stTabs"] button[role="tab"] {{
     color: var(--cr-text-muted) !important;
@@ -298,12 +583,6 @@ def build_theme_css(dark: bool) -> str:
   button[data-testid="stBaseButton-primary"] p,
   button[data-testid="stBaseButton-primaryFormSubmit"] p {{
     color: {v['accent_fg']} !important;
-  }}
-  /* Header collapse / toolbar icon visibility */
-  [data-testid="stHeader"] button, [data-testid="stHeader"] svg,
-  [data-testid="stSidebarCollapseButton"] svg {{
-    color: var(--cr-text-muted) !important;
-    fill: var(--cr-text-muted) !important;
   }}
   [data-testid="stMetric"] {{
     background: var(--cr-surface) !important;
@@ -453,7 +732,7 @@ def build_theme_css(dark: bool) -> str:
 """
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def get_service(subset):
     from threading import RLock
     return ClimateRagAppService(subset), RLock()
@@ -466,6 +745,39 @@ def weighted_available():
         return bool(data.get("best_weighted", {}).get("weights")) and "weights" in inspect.signature(RrfRetriever).parameters
     except (OSError, ValueError, TypeError):
         return False
+
+
+def render_table(rows: list[dict]):
+    """Render a theme-aware HTML table (avoids white Glide Data Grid canvas in Dark Mode)."""
+    if not rows:
+        st.caption("（無資料）")
+        return
+    cols = list(rows[0].keys())
+    def _is_num(val):
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            return True
+        if isinstance(val, str):
+            s = val.strip().replace(",", "").replace("%", "").replace(" ms", "").replace(" MiB", "")
+            try:
+                float(s)
+                return True
+            except ValueError:
+                return False
+        return False
+    num_cols = {c for c in cols if all(_is_num(r.get(c)) for r in rows if r.get(c) not in (None, "", "—"))}
+    head = "".join(f'<th class="{"num" if c in num_cols else ""}">{html.escape(str(c))}</th>' for c in cols)
+    body_rows = []
+    for r in rows:
+        tds = "".join(
+            f'<td class="{"num" if c in num_cols else ""}">{html.escape("" if r.get(c) is None else str(r.get(c)))}</td>'
+            for c in cols
+        )
+        body_rows.append(f"<tr>{tds}</tr>")
+    st.markdown(
+        f'<div class="cr-table-wrap"><table class="cr-table"><thead><tr>{head}</tr></thead>'
+        f'<tbody>{"".join(body_rows)}</tbody></table></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def show_status(result):
@@ -619,7 +931,7 @@ def show_single_result(result):
 def show_comparison(output, run_llm):
     rows, overlap = build_comparison_overview_rows(output)
     with st.expander(f"📊 {len(output)} 方法檢索總覽與重複文件統計", expanded=True):
-        st.dataframe(rows, hide_index=True, width="stretch")
+        render_table(rows)
         if overlap:
             chips = " ".join(
                 f'<span class="badge cited">{html.escape(doc_id)}（{" / ".join(methods)}）</span>'
@@ -664,6 +976,21 @@ def show_comparison(output, run_llm):
             show_prompt_expander(result)
 
 
+def render_kpi_cards(items: list[tuple[str, str, str, str]], grid_cls: str = "kpi-grid"):
+    """Render equal-height theme-aware KPI cards (zero white delta-pill bugs)."""
+    cards = []
+    for label, value, sub, sub_cls in items:
+        sub_html = f'<div class="kpi-sub {sub_cls}">{html.escape(sub)}</div>' if sub else '<div class="kpi-sub neutral">—</div>'
+        cards.append(
+            f'<div class="kpi-card">'
+            f'<div class="kpi-label">{html.escape(label)}</div>'
+            f'<div class="kpi-value">{html.escape(value)}</div>'
+            f'{sub_html}'
+            f'</div>'
+        )
+    st.markdown(f'<div class="{grid_cls}">{"".join(cards)}</div>', unsafe_allow_html=True)
+
+
 def show_benchmark(dark_mode: bool = False):
     try:
         tables = format_benchmark_display_tables(ROOT / "experiments")
@@ -675,42 +1002,46 @@ def show_benchmark(dark_mode: bool = False):
         baseline = quality["tfidf"]["metrics"]["ndcg@10"]
         recall = max(v["metrics"]["recall@10"] for v in quality.values())
         pilot = raw["rag_summary"]["modes"]
-        cols = st.columns(4)
-        cols[0].metric(f"最佳 nDCG@10（{best}）", f"{ndcg:.4f}", f"{(ndcg / baseline - 1) * 100:+.1f}% vs TF-IDF" if baseline else None)
-        cols[1].metric("最佳 Recall@10", f"{recall:.4f}")
-        cols[2].metric("保留測試集規模", f"{quality[best]['num_evaluated_queries']:,} 題")
-        cols[3].metric("RAG Pilot 有效引用無幻覺", f"{min(v['all_citations_in_context_rate'] for v in pilot.values()):.0%}", f"無效 ID {sum(v['invalid_citation_count'] for v in pilot.values())}")
+        best_name = METHOD_META.get(best, (best.upper(), "", ""))[0]
+        delta_txt = f"{best_name} · {(ndcg / baseline - 1) * 100:+.1f}% vs TF-IDF" if baseline else best_name
+        render_kpi_cards([
+            ("最佳 nDCG@10", f"{ndcg:.4f}", delta_txt, ""),
+            ("最佳 Recall@10", f"{recall:.4f}", f"{best_name} 召回率", ""),
+            ("保留測試集規模", f"{quality[best]['num_evaluated_queries']:,} 題", "50,000 篇子集語料", "neutral"),
+            ("RAG Pilot 引用有效性", f"{min(v['all_citations_in_context_rate'] for v in pilot.values()):.0%}", f"無效 ID：{sum(v['invalid_citation_count'] for v in pilot.values())} 筆", ""),
+        ])
         st.caption("註：數據來自 50,000 篇 `subset_main` 與 1,075 題保留測試集；高解析 2× PNG 圖檔已同步匯出至 `experiments/charts/`。")
 
         tabs = st.tabs(["核心檢索與延遲", "Top-K 與 Reranker", "立場分析與粒度對齊", "查詢類型與勝負案例", "RAG 實測試跑"])
         with tabs[0]:
-            c1, c2 = st.columns(2, gap="large")
+            c1, c2 = st.columns([1.1, 1.0], gap="large")
             with c1:
-                st.altair_chart(build_retrieval_quality_chart(summary, dark=dark_mode), width="stretch")
+                st.altair_chart(build_retrieval_quality_chart(summary, dark=dark_mode), theme=None, width="stretch")
             with c2:
-                st.altair_chart(build_latency_tradeoff_chart(summary, dark=dark_mode), width="stretch")
+                st.altair_chart(build_latency_tradeoff_chart(summary, dark=dark_mode), theme=None, width="stretch")
             with st.expander("檢視格式化數據明細表"):
-                st.dataframe(tables["core"], hide_index=True, width="stretch")
+                render_table(tables["core"])
         with tabs[1]:
-            st.altair_chart(build_topk_tradeoff_chart(raw["topk"], dark=dark_mode), width="stretch")
+            st.altair_chart(build_topk_tradeoff_chart(raw["topk"], dark=dark_mode), theme=None, width="stretch")
             st.caption("K=5 與 K=10 的取捨：隨 K 增加召回率上升，但 K=10 時上下文丟檔率急升（Dense 達 97.5%）。")
-            st.altair_chart(build_reranker_comparison_chart(raw["reranker"], dark=dark_mode), width="stretch")
+            st.altair_chart(build_reranker_comparison_chart(raw["reranker"], dark=dark_mode), theme=None, width="stretch")
             with st.expander("檢視格式化數據明細表"):
-                st.dataframe(tables["topk_reranker"], hide_index=True, width="stretch")
+                render_table(tables["topk_reranker"])
         with tabs[2]:
             alignment = raw["alignment_report"]
-            a, b, c = st.columns(3)
-            a.metric("頁面層級對齊率", f"{alignment['page_match_rate']:.0%}", f"{alignment['page_matched_count']:,} / {alignment['total_evidence_items']:,}")
-            b.metric("摘要逐字句子對齊率", f"{alignment['sentence_match_rate']:.2%}", f"{alignment['sentence_in_doc_matched_count']} 筆")
-            c.metric("原句層級 NLI Macro-F1", f"{raw['stance_metrics']['sentence_level_gold_eval']['macro_f1']:.4f}", "n = 300 句")
-            st.altair_chart(build_stance_confusion_heatmap(raw["stance_metrics"], dark=dark_mode), width="stretch")
+            render_kpi_cards([
+                ("頁面層級對齊率", f"{alignment['page_match_rate']:.0%}", f"{alignment['page_matched_count']:,} / {alignment['total_evidence_items']:,} 筆", ""),
+                ("摘要逐字句子對齊率", f"{alignment['sentence_match_rate']:.2%}", f"僅 {alignment['sentence_in_doc_matched_count']} 筆（摘要 vs 全文落差）", "warn"),
+                ("原句層級 NLI Macro-F1", f"{raw['stance_metrics']['sentence_level_gold_eval']['macro_f1']:.4f}", "n = 300 句原句評測", "neutral"),
+            ], grid_cls="kpi-grid-3")
+            st.altair_chart(build_stance_confusion_heatmap(raw["stance_metrics"], dark=dark_mode), theme=None, width="stretch")
             st.caption("原始 Climate-FEVER 證據句取自維基全文，而 MTEB 語料以摘要為主，因此兩者分開呈報。")
             with st.expander("檢視格式化數據明細表"):
-                st.dataframe(tables["stance_alignment"], hide_index=True, width="stretch")
+                render_table(tables["stance_alignment"])
         with tabs[3]:
             dimensions = {"長度（短 / 中 / 長）": "length_bucket", "是否複合句": "is_compound", "是否含數值": "has_numeric", "詞彙重疊率": "lexical_overlap_bucket"}
             dimension = st.selectbox("選擇查詢類型維度", list(dimensions))
-            st.altair_chart(build_query_type_chart(raw["query_type"], dimensions[dimension], dark=dark_mode), width="stretch")
+            st.altair_chart(build_query_type_chart(raw["query_type"], dimensions[dimension], dark=dark_mode), theme=None, width="stretch")
             st.caption("表面規則僅供誤差分析；低詞彙重疊組僅 20 題，估計具波動性。")
             st.markdown("##### 代表性勝負案例")
             case_cols = st.columns(2, gap="medium")
@@ -721,12 +1052,12 @@ def show_benchmark(dark_mode: bool = False):
                             st.markdown(f"**{case.get('text', '')}**")
                             st.caption(" · ".join(f"{m}: nDCG@10 {v['metrics'].get('ndcg@10', 0):.3f}" for m, v in case.get("methods", {}).items()))
             with st.expander("檢視格式化數據明細表"):
-                st.dataframe(tables["query_types"], hide_index=True, width="stretch")
+                render_table(tables["query_types"])
         with tabs[4]:
-            st.altair_chart(build_rag_pilot_chart(raw["rag_summary"], dark=dark_mode), width="stretch")
+            st.altair_chart(build_rag_pilot_chart(raw["rag_summary"], dark=dark_mode), theme=None, width="stretch")
             st.caption("每模式 6 題保留測試集真機實測（24 次 Ollama 呼叫）；四組無效引用 ID 皆為 0。")
             with st.expander("檢視格式化數據明細表"):
-                st.dataframe(tables["rag_pilot"], hide_index=True, width="stretch")
+                render_table(tables["rag_pilot"])
     except (OSError, ValueError, KeyError) as exc:
         st.warning(f"無法載入基準實驗結果：{exc}")
 
@@ -855,7 +1186,10 @@ def main():
         output = st.session_state.get("last_output")
         if output is not None:
             saved_query = html.escape(str(st.session_state.get("last_query", "")))
-            summary_str = html.escape(format_settings_summary(st.session_state["last_settings"]))
+            summary_str = format_settings_summary(st.session_state["last_settings"])
+            if view == "三方法比較模式" and "weighted_rrf" in output:
+                summary_str = summary_str.replace("三方法比較 (TF-IDF / Dense / RRF)", "4 方法比較 (TF-IDF / Dense / RRF / Weighted RRF)")
+            summary_str = html.escape(summary_str)
             st.markdown(
                 f'<div class="run-ribbon">'
                 f'<div class="run-claim">“{saved_query}”</div>'

@@ -1,0 +1,28 @@
+{
+  "total_claims": 1535,
+  "test_split_matched_claims": 1074,
+  "total_evidence_items": 7675,
+  "page_matched_count": 7675,
+  "sentence_in_doc_matched_count": 21,
+  "unaligned_count": 7654,
+  "test_split_evidence_items": 5370,
+  "test_split_sentence_matched_count": 13,
+  "claim_label_distribution": {
+    "SUPPORTS": 654,
+    "REFUTES": 253,
+    "NOT_ENOUGH_INFO": 474,
+    "DISPUTED": 154
+  },
+  "page_match_rate": 1.0,
+  "sentence_match_rate": 0.002736156351791531,
+  "label_mapping": {
+    "SUPPORTS": "likely_supports",
+    "REFUTES": "likely_refutes",
+    "NOT_ENOUGH_INFO": "not_enough_info"
+  },
+  "notes": [
+    "Claim labels include DISPUTED and are not mapped to the three evidence classes.",
+    "Alignment counts cover all source evidence; scoring requires an exact held-out claim ID and text match and a sentence match within the matching page.",
+    "Unaligned means no sentence match, including evidence with no matching page."
+  ]
+}

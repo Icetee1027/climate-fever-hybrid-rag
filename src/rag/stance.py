@@ -1,0 +1,105 @@
+"""Evidence-level NLI stance predictions for retrieved documents."""
+
+from dataclasses import asdict, dataclass
+from typing import Any, Protocol
+
+from src.retrieval.base import SearchResult
+
+LABEL_ZH = {
+    "likely_supports": "可能支持",
+    "likely_refutes": "可能反駁",
+    "not_enough_info": "相關但不足以判斷",
+}
+DISCLAIMER = "以上立場標籤為模型自動判斷，非人工真實標註；空類別僅代表目前檢索結果未找到，不代表該立場不存在。"
+NLI_TO_STANCE = {"entailment": "likely_supports", "contradiction": "likely_refutes", "neutral": "not_enough_info"}
+
+
+@dataclass(frozen=True)
+class StanceJudgment:
+    doc_id: str
+    rank: int
+    label: str
+    label_zh: str
+    confidence: float
+    reason: str
+    model_name: str
+    is_model_prediction: bool = True
+    text: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+class NliBackend(Protocol):
+    model_name: str
+
+    def predict_proba(self, pairs: list[tuple[str, str]]) -> list[dict[str, float]]: ...
+
+
+class TransformersNliBackend:
+    def __init__(self, model_name: str = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+                 max_length: int = 512, batch_size: int = 16):
+        import torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        if max_length <= 0 or batch_size <= 0:
+            raise ValueError("max_length and batch_size must be positive")
+        self.model_name, self.max_length, self.batch_size = model_name, max_length, batch_size
+        self.device = "mps" if torch.backends.mps.is_available() else "cpu"
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_name).to(self.device)
+        self.model.eval()
+        self.label_indices = {str(label).lower(): int(index) for index, label in self.model.config.id2label.items()}
+        if set(self.label_indices) != set(NLI_TO_STANCE):
+            raise ValueError(f"Expected NLI labels {list(NLI_TO_STANCE)}, got {self.model.config.id2label}")
+
+    def predict_proba(self, pairs: list[tuple[str, str]]) -> list[dict[str, float]]:
+        import torch
+
+        results = []
+        for start in range(0, len(pairs), self.batch_size):
+            batch = pairs[start:start + self.batch_size]
+            inputs = self.tokenizer([p for p, _ in batch], [h for _, h in batch], padding=True,
+                                    truncation=True, max_length=self.max_length, return_tensors="pt")
+            inputs = {key: value.to(self.device) for key, value in inputs.items()}
+            with torch.no_grad():
+                probabilities = torch.softmax(self.model(**inputs).logits, dim=-1).cpu().tolist()
+            results.extend({label: float(row[index]) for label, index in self.label_indices.items()}
+                           for row in probabilities)
+        return results
+
+
+class StanceClassifier:
+    def __init__(self, backend: NliBackend | None = None):
+        self._backend = backend
+
+    def classify_batch(self, claim: str, docs: list[SearchResult] | list[dict[str, Any]]) -> list[StanceJudgment]:
+        if not docs:
+            return []
+        if self._backend is None:
+            self._backend = TransformersNliBackend()
+        def field(doc: SearchResult | dict[str, Any], name: str, default: Any) -> Any:
+            return doc.get(name, default) if isinstance(doc, dict) else getattr(doc, name, default)
+        pairs = [(field(doc, "text", "") or "", claim) for doc in docs]
+        scores = self._backend.predict_proba(pairs)
+        if len(scores) != len(docs):
+            raise ValueError("NLI backend returned a different number of predictions than inputs")
+        judgments = []
+        for index, (doc, probabilities) in enumerate(zip(docs, scores), start=1):
+            winner = max(NLI_TO_STANCE, key=lambda label: probabilities[label])
+            label = NLI_TO_STANCE[winner]
+            reason = "NLI " + ", ".join(f"{name}={probabilities[name]:.2f}" for name in NLI_TO_STANCE)
+            judgments.append(StanceJudgment(str(field(doc, "doc_id", "")), field(doc, "rank", index),
+                                           label, LABEL_ZH[label], float(probabilities[winner]), reason,
+                                           self._backend.model_name, text=pairs[index - 1][0]))
+        return judgments
+
+    def group_by_stance(self, judgments: list[StanceJudgment]) -> dict[str, dict[str, Any]]:
+        groups = {label: {"label_zh": zh, "items": [], "empty_message": None, "disclaimer": DISCLAIMER}
+                  for label, zh in LABEL_ZH.items()}
+        for judgment in judgments:
+            groups[judgment.label]["items"].append(judgment.to_dict())
+        for group in groups.values():
+            if not group["items"]:
+                group["empty_message"] = "目前未找到"
+        return groups

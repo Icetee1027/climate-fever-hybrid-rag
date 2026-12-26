@@ -1,0 +1,22 @@
+[project]
+name = "climate-rag"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scipy",
+    "datasets",
+    "huggingface_hub",
+    "pyyaml",
+    "requests",
+    "pytest",
+    "streamlit",
+    "faiss-cpu",
+    "torch",
+    "sentence-transformers",
+    "scikit-learn",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

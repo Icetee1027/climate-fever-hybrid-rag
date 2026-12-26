@@ -1,0 +1,3 @@
+subset_name: "subset_main"
+target_corpus_size: 50000
+max_queries: null

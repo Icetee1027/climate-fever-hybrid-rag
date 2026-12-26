@@ -9,3 +9,5 @@ __all__ = ["ClimateRagAppService", "SCORE_NOTES", "build_settings_signature",
 
 from .service import (make_text_preview, format_settings_summary, build_comparison_overview_rows,
                       load_all_benchmark_tables)
+
+from .service import format_benchmark_display_tables

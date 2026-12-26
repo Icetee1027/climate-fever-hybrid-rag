@@ -1,6 +1,7 @@
 """UI-independent adapters for retrieval, RAG and benchmark results."""
 from pathlib import Path
 import json
+import inspect
 import time
 
 from src.config import load_config
@@ -12,6 +13,7 @@ SCORE_NOTES = {
     "tfidf": "TF-IDF cosine 相似度；與其他方法的分數尺度不同。",
     "dense": "Dense cosine 相似度；與其他方法的分數尺度不同。",
     "rrf": "RRF 排名融合分數；不是 cosine 相似度。",
+    "weighted_rrf": "加權 RRF 排名融合分數；不是 cosine 相似度。",
     "comparison": "TF-IDF cosine、Dense cosine 與 RRF 排名融合分數的尺度不相容，不可直接比較數值。",
 }
 
@@ -75,10 +77,17 @@ class ClimateRagAppService:
                 dense = DenseRetriever.load(index_dir / "dense", self.docstore)
                 rrf_options = dict(self.config.get("rrf", {}))
                 tuning_path = self.root / paths.get("experiments_dir", "experiments") / "rrf_dev_tuning.json"
-                if tuning_path.is_file():
-                    best = json.loads(tuning_path.read_text(encoding="utf-8")).get("best", {})
+                tuning = json.loads(tuning_path.read_text(encoding="utf-8")) if tuning_path.is_file() else {}
+                if tuning:
+                    best = tuning.get("best", {})
                     rrf_options.update({key: best[key] for key in ("candidate_n", "rrf_c") if key in best})
                 retrievers = {"tfidf": tfidf, "dense": dense, "rrf": RrfRetriever(tfidf, dense, **rrf_options)}
+                weighted = tuning.get("best_weighted")
+                if weighted and "weights" in inspect.signature(RrfRetriever).parameters:
+                    options = dict(rrf_options)
+                    options.update({key: weighted[key] for key in ("candidate_n", "rrf_c", "weights") if key in weighted})
+                    if "weights" in options:
+                        retrievers["weighted_rrf"] = RrfRetriever(tfidf, dense, **options)
             except Exception:
                 self.docstore.close()
                 raise
@@ -97,7 +106,7 @@ class ClimateRagAppService:
 
     def run_query(self, query: str, mode: str, top_k: int = 5, run_llm: bool = True,
                   enable_reranker: bool = False, enable_stance: bool = False) -> dict:
-        if mode not in ("tfidf", "dense", "rrf", "no_rag"):
+        if mode != "no_rag" and mode not in self.retrievers:
             raise ValueError(f"Unsupported mode: {mode}")
         if top_k < 1:
             raise ValueError("top_k must be positive")
@@ -115,12 +124,21 @@ class ClimateRagAppService:
         return self._run_query(query, mode, top_k, run_llm, enable_stance)
 
     def _run_query(self, query: str, mode: str, top_k: int, run_llm: bool, enable_stance: bool) -> dict:
-        if mode not in ("tfidf", "dense", "rrf", "no_rag"):
+        if mode != "no_rag" and mode not in self.retrievers:
             raise ValueError(f"Unsupported mode: {mode}")
         if top_k < 1:
             raise ValueError("top_k must be positive")
         if run_llm:
-            response = self.pipeline.run(query, mode, top_k)
+            if mode == "weighted_rrf":
+                original = self.pipeline.retrievers["rrf"]
+                self.pipeline.retrievers["rrf"] = self.retrievers[mode]
+                try:
+                    response = self.pipeline.run(query, "rrf", top_k)
+                finally:
+                    self.pipeline.retrievers["rrf"] = original
+                response.mode = mode
+            else:
+                response = self.pipeline.run(query, mode, top_k)
             result = response.to_dict()
             cards = format_evidence_cards(response.context_docs, response.citation_check)
         else:
@@ -257,3 +275,27 @@ def load_all_benchmark_tables(experiments_dir: Path) -> dict:
                 for method, values in rag['modes'].items()]
     return {'core': core, 'topk_reranker': topk_rows, 'stance_alignment': stance,
             'query_types': queries, 'rag_pilot': rag_rows}
+
+
+def format_benchmark_display_tables(experiments_dir: Path) -> dict:
+    """Load chart inputs and format the existing flat benchmark rows for display."""
+    base = Path(experiments_dir)
+    files = {'summary': 'retrieval_eval_subset_main/summary.json',
+             'topk': 'topk_reranker_subset_main/topk_summary.json',
+             'reranker': 'topk_reranker_subset_main/reranker_summary.json',
+             'alignment_report': 'stance_eval/alignment_report.json',
+             'stance_metrics': 'stance_eval/stance_metrics.json',
+             'query_type': 'query_type_analysis/query_type_summary.json',
+             'rag_summary': 'rag_eval_pilot/rag_eval_summary.json'}
+    raw = {key: json.loads((base / path).read_text(encoding='utf-8')) for key, path in files.items()}
+    case_path = base / 'retrieval_eval_subset_main/case_analysis.json'
+    raw['cases'] = json.loads(case_path.read_text(encoding='utf-8')) if case_path.is_file() else {}
+    tables = load_all_benchmark_tables(base)
+    def formatted(key, value):
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            if 'rate' in key: return f'{value:.2%}'
+            if key.endswith('_ms'): return f'{value:.1f} ms'
+            if key.endswith('_MiB'): return f'{value:.4f} MiB'
+            if isinstance(value, float): return f'{value:.4f}'
+        return value
+    return {'raw': raw, **{name: [{k: formatted(k, v) for k, v in row.items()} for row in rows] for name, rows in tables.items()}}

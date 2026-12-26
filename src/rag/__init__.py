@@ -4,6 +4,7 @@ from importlib import import_module
 _EXPORTS = {"ContextDoc": "prompt", "prepare_context_docs": "prompt", "build_rag_prompt": "prompt",
             "build_no_rag_prompt": "prompt", "OllamaClient": "ollama_client", "OllamaError": "ollama_client",
             "extract_cited_doc_ids": "citation", "validate_citations": "citation", "RagResponse": "pipeline",
+            "StanceClassifier": "stance", "StanceJudgment": "stance", "group_by_stance": "stance",
             "RagPipeline": "pipeline", "run_rag_batch_eval": "pipeline", "sample_test_queries": "pipeline"}
 __all__ = list(_EXPORTS)
 

@@ -1,4 +1,7 @@
-label,precision,recall,f1,support
-likely_supports,0.0,0.0,0.0,2
-likely_refutes,0.3333333333333333,1.0,0.5,1
-not_enough_info,0.8,0.8,0.8,10
+evaluation,label,precision,recall,f1,support
+verbatim_in_abstract_eval,likely_supports,0.0,0.0,0.0,2
+verbatim_in_abstract_eval,likely_refutes,0.3333333333333333,1.0,0.5,1
+verbatim_in_abstract_eval,not_enough_info,0.8,0.8,0.8,10
+sentence_level_gold_eval,likely_supports,0.6666666666666666,0.1038961038961039,0.1797752808988764,77
+sentence_level_gold_eval,likely_refutes,0.39285714285714285,0.6666666666666666,0.4943820224719101,33
+sentence_level_gold_eval,not_enough_info,0.6767241379310345,0.8263157894736842,0.7440758293838863,190

@@ -1,0 +1,46 @@
+{
+  "num_queries": 6,
+  "seed": 42,
+  "modes": {
+    "no_rag": {
+      "n": 6,
+      "status_counts": {
+        "ok": 6
+      },
+      "auto_citation_existence_rate": 0.0,
+      "invalid_citation_count": 0,
+      "truncation_rate": 0.0,
+      "mean_latency_ms": 17660.66
+    },
+    "tfidf": {
+      "n": 6,
+      "status_counts": {
+        "ok": 6
+      },
+      "auto_citation_existence_rate": 0.0,
+      "invalid_citation_count": 0,
+      "truncation_rate": 0.0,
+      "mean_latency_ms": 11525.53
+    },
+    "dense": {
+      "n": 6,
+      "status_counts": {
+        "ok": 6
+      },
+      "auto_citation_existence_rate": 0.0,
+      "invalid_citation_count": 0,
+      "truncation_rate": 0.0,
+      "mean_latency_ms": 24077.9
+    },
+    "rrf": {
+      "n": 6,
+      "status_counts": {
+        "ok": 6
+      },
+      "auto_citation_existence_rate": 0.0,
+      "invalid_citation_count": 0,
+      "truncation_rate": 0.0,
+      "mean_latency_ms": 18550.24
+    }
+  }
+}

@@ -48,7 +48,7 @@ def _evidences(row: dict) -> list[dict]:
     return evidence
 
 
-def align_evidence(rows: Iterable[dict], queries: Iterable[dict], docs: Iterable[Document]) -> tuple[dict, list[dict]]:
+def align_evidence(rows: Iterable[dict], queries: Iterable[dict], docs: Iterable[Document], *, include_page_matches=False):
     """Account for every source evidence item; return eligible sentence matches separately."""
     query_pairs = {(str(q["query_id"]), q["text"]) for q in queries}
     pages = defaultdict(list)
@@ -58,7 +58,7 @@ def align_evidence(rows: Iterable[dict], queries: Iterable[dict], docs: Iterable
                 pages[key].append(doc)
     counts = Counter()
     distribution = Counter({label: 0 for label in CLAIM_LABELS})
-    aligned = []
+    aligned, page_matched = [], []
     for row in rows:
         counts["total_claims"] += 1
         claim_label = _label(row["claim_label"], CLAIM_LABELS)
@@ -78,11 +78,14 @@ def align_evidence(rows: Iterable[dict], queries: Iterable[dict], docs: Iterable
                 counts["unaligned_count"] += 1
             if matched_claim:
                 counts["test_split_evidence_items"] += 1
-                if matches:
-                    counts["test_split_sentence_matched_count"] += 1
-                    aligned.append({"claim_id": claim_id, "claim": claim, "doc_id": matches[0].doc_id,
-                                    "evidence_id": evidence.get("evidence_id", ""), "text": sentence,
-                                    "gold_label": LABEL_MAPPING[_label(evidence["evidence_label"], EVIDENCE_LABELS)]})
+                if candidates and sentence.strip():
+                    item = {"claim_id": claim_id, "claim": claim, "doc_id": candidates[0].doc_id,
+                            "evidence_id": evidence.get("evidence_id", ""), "text": sentence,
+                            "gold_label": LABEL_MAPPING[_label(evidence["evidence_label"], EVIDENCE_LABELS)]}
+                    page_matched.append(item)
+                    if matches:
+                        counts["test_split_sentence_matched_count"] += 1
+                        aligned.append({**item, "doc_id": matches[0].doc_id})
     total = counts["total_evidence_items"]
     report = {key: counts[key] for key in ("total_claims", "test_split_matched_claims", "total_evidence_items",
               "page_matched_count", "sentence_in_doc_matched_count", "unaligned_count", "test_split_evidence_items",
@@ -94,7 +97,7 @@ def align_evidence(rows: Iterable[dict], queries: Iterable[dict], docs: Iterable
                    "notes": ["Claim labels include DISPUTED and are not mapped to the three evidence classes.",
                              "Alignment counts cover all source evidence; scoring requires an exact held-out claim ID and text match and a sentence match within the matching page.",
                              "Unaligned means no sentence match, including evidence with no matching page."]})
-    return report, aligned
+    return (report, aligned, page_matched) if include_page_matches else (report, aligned)
 
 
 def calculate_metrics(gold: list[str], predicted: list[str]) -> dict:
@@ -138,22 +141,28 @@ def main() -> None:
     from datasets import load_dataset
     rows = load_dataset("tdiggelm/climate_fever", split="test")
     with DocStore(data_path / "docstore.sqlite") as store:
-        report, aligned = align_evidence(rows, load_queries(data_path / "queries_test.jsonl"), store.iter_all())
-    sample = random.Random(args.seed).sample(aligned, min(args.max_samples, len(aligned)))
+        report, aligned, page_matched = align_evidence(rows, load_queries(data_path / "queries_test.jsonl"), store.iter_all(), include_page_matches=True)
+    sample = random.Random(args.seed).sample(page_matched, min(args.max_samples, len(page_matched)))
     classifier = StanceClassifier()
-    predicted = [classifier.classify_batch(item["claim"], [{"doc_id": item["doc_id"], "rank": 1, "text": item["text"]}])[0].label for item in sample]
-    metrics = calculate_metrics([item["gold_label"] for item in sample], predicted)
-    metrics.update({"evaluation_unit": "gold evidence sentence", "seed": args.seed, "max_samples": args.max_samples,
-                    "eligible_evidence_items": len(aligned), "model_name": classifier._backend.model_name if sample else None})
+    def evaluate(items, description):
+        predicted = [classifier.classify_batch(item["claim"], [{"doc_id": item["doc_id"], "rank": 1, "text": item["text"]}])[0].label for item in items]
+        result = calculate_metrics([item["gold_label"] for item in items], predicted)
+        result.update({"evaluation_unit": description, "seed": args.seed,
+                       "model_name": classifier._backend.model_name if items else None})
+        return result
+    metrics = {"verbatim_in_abstract_eval": evaluate(aligned, "held-out gold evidence sentences found verbatim in corpus abstracts"),
+               "sentence_level_gold_eval": evaluate(sample, "page-matched held-out gold evidence sentences; NLI evaluation independent of abstract granularity")}
+    metrics["sentence_level_gold_eval"].update({"max_samples": args.max_samples, "eligible_evidence_items": len(page_matched)})
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, obj in (("alignment_report.json", report), ("stance_metrics.json", metrics)):
         (out / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with (out / "stance_metrics.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=["label", "precision", "recall", "f1", "support"])
+        writer = csv.DictWriter(stream, fieldnames=["evaluation", "label", "precision", "recall", "f1", "support"])
         writer.writeheader()
-        for label, values in metrics["per_class"].items():
-            writer.writerow({"label": label, **values})
+        for name, evaluation in metrics.items():
+            for label, values in evaluation["per_class"].items():
+                writer.writerow({"evaluation": name, "label": label, **values})
 
 
 if __name__ == "__main__":

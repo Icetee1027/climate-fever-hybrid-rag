@@ -59,6 +59,9 @@ def test_alignment_accounts_for_all_evidence_and_requires_claim_id_and_text():
     assert report["unaligned_count"] == 2
     assert report["sentence_match_rate"] == 0.5
     assert len(aligned) == 1 and aligned[0]["gold_label"] == "likely_supports"
+    _, exact, page = align_evidence(rows, [{"query_id": "1", "text": "Claim"}], docs, include_page_matches=True)
+    assert len(exact) == 1 and len(page) == 2
+    assert page[1]["text"] == "missing"
 
 
 def test_metrics():

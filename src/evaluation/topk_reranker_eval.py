@@ -27,16 +27,20 @@ def _qrel_map(qrels):
 
 def evaluate_topk(queries, qrels, retrievers, ks=(1, 3, 5, 10), *, split,
                   max_doc_chars=1500, max_context_chars=8000):
-    """Return one row per method and K; latency includes the full search call."""
+    """Return one row per method and K; latency measures the shared max-K search."""
     qrel_map = _qrel_map(qrels)
     rows = []
     for method, retriever in retrievers.items():
+        searches = []
+        for query in queries:
+            start = time.perf_counter()
+            results = retriever.search(query["text"], top_k=max(ks))
+            searches.append((query, results, (time.perf_counter() - start) * 1000))
         for k in ks:
             rankings, tokens, truncated, dropped, latencies = {}, [], [], [], []
-            for query in queries:
-                start = time.perf_counter()
-                results = retriever.search(query["text"], top_k=k)
-                latencies.append((time.perf_counter() - start) * 1000)
+            for query, full_results, latency in searches:
+                results = full_results[:k]
+                latencies.append(latency)
                 rankings[query["query_id"]] = [r.doc_id for r in results]
                 _, stats = prepare_context_docs(results, max_doc_chars, max_context_chars)
                 tokens.append(stats["approx_context_tokens"])
@@ -102,7 +106,7 @@ def main(argv=None):
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--ks", type=int, nargs="+", default=[1, 3, 5, 10])
     parser.add_argument("--candidate-n", type=int, default=50)
-    parser.add_argument("--rerank-max-queries", type=int, default=0)
+    parser.add_argument("--rerank-max-queries", type=int, default=200)
     args = parser.parse_args(argv)
     if any(k <= 0 for k in args.ks) or args.candidate_n <= 0 or args.rerank_max_queries < 0:
         parser.error("K and candidate-n must be positive; rerank-max-queries must be nonnegative")
@@ -134,8 +138,10 @@ def main(argv=None):
         if args.rerank_max_queries and args.rerank_max_queries < len(queries):
             queries = random.Random(42).sample(queries, args.rerank_max_queries)
         scorer = CrossEncoderReranker()
-        _save(evaluate_reranker(queries, qrels, {"dense": dense, "rrf": rrf}, scorer, args.candidate_n),
-              output, "reranker_summary")
+        reranker_rows = evaluate_reranker(queries, qrels, {"dense": dense, "rrf": rrf}, scorer, args.candidate_n)
+        for row in reranker_rows:
+            row["seed"] = 42
+        _save(reranker_rows, output, "reranker_summary")
 
 
 if __name__ == "__main__":

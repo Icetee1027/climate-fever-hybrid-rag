@@ -1,53 +1,106 @@
 {
-  "sample_count": 13,
-  "labels": [
-    "likely_supports",
-    "likely_refutes",
-    "not_enough_info"
-  ],
-  "per_class": {
-    "likely_supports": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "support": 2
+  "verbatim_in_abstract_eval": {
+    "sample_count": 13,
+    "labels": [
+      "likely_supports",
+      "likely_refutes",
+      "not_enough_info"
+    ],
+    "per_class": {
+      "likely_supports": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      },
+      "likely_refutes": {
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "support": 1
+      },
+      "not_enough_info": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "support": 10
+      }
     },
-    "likely_refutes": {
-      "precision": 0.3333333333333333,
-      "recall": 1.0,
-      "f1": 0.5,
-      "support": 1
-    },
-    "not_enough_info": {
-      "precision": 0.8,
-      "recall": 0.8,
-      "f1": 0.8,
-      "support": 10
-    }
+    "macro_f1": 0.43333333333333335,
+    "weighted_f1": 0.6538461538461539,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        8
+      ]
+    ],
+    "confusion_matrix_axes": "rows=gold, columns=predicted",
+    "evaluation_unit": "held-out gold evidence sentences found verbatim in corpus abstracts",
+    "seed": 42,
+    "model_name": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
   },
-  "macro_f1": 0.43333333333333335,
-  "weighted_f1": 0.6538461538461539,
-  "confusion_matrix": [
-    [
-      0,
-      0,
-      2
+  "sentence_level_gold_eval": {
+    "sample_count": 300,
+    "labels": [
+      "likely_supports",
+      "likely_refutes",
+      "not_enough_info"
     ],
-    [
-      0,
-      1,
-      0
+    "per_class": {
+      "likely_supports": {
+        "precision": 0.6666666666666666,
+        "recall": 0.1038961038961039,
+        "f1": 0.1797752808988764,
+        "support": 77
+      },
+      "likely_refutes": {
+        "precision": 0.39285714285714285,
+        "recall": 0.6666666666666666,
+        "f1": 0.4943820224719101,
+        "support": 33
+      },
+      "not_enough_info": {
+        "precision": 0.6767241379310345,
+        "recall": 0.8263157894736842,
+        "f1": 0.7440758293838863,
+        "support": 190
+      }
+    },
+    "macro_f1": 0.47274437758489096,
+    "weighted_f1": 0.5717723698457498,
+    "confusion_matrix": [
+      [
+        8,
+        4,
+        65
+      ],
+      [
+        1,
+        22,
+        10
+      ],
+      [
+        3,
+        30,
+        157
+      ]
     ],
-    [
-      0,
-      2,
-      8
-    ]
-  ],
-  "confusion_matrix_axes": "rows=gold, columns=predicted",
-  "evaluation_unit": "gold evidence sentence",
-  "seed": 42,
-  "max_samples": 300,
-  "eligible_evidence_items": 13,
-  "model_name": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+    "confusion_matrix_axes": "rows=gold, columns=predicted",
+    "evaluation_unit": "page-matched held-out gold evidence sentences; NLI evaluation independent of abstract granularity",
+    "seed": 42,
+    "model_name": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+    "max_samples": 300,
+    "eligible_evidence_items": 5370
+  }
 }

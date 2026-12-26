@@ -78,7 +78,7 @@ def test_context_statistics_for_each_k():
     assert [row["any_truncated_rate"] for row in rows] == [1, 1, 1, 1]
     assert [row["dropped_doc_query_rate"] for row in rows] == [0, 1, 1, 1]
     assert all(row[f"recall@{row['k']}"] == 1 for row in rows)
-    assert base.calls == [1, 3, 5, 10]
+    assert base.calls == [10]
 
 
 def test_reranker_report_pairs_same_queries():

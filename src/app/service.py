@@ -16,8 +16,8 @@ SCORE_NOTES = {
 }
 
 
-def build_settings_signature(subset: str, view: str, method: str, top_k: int, run_llm: bool) -> tuple:
-    return (subset, view, method, top_k, run_llm)
+def build_settings_signature(subset: str, view: str, method: str, top_k: int, run_llm: bool, enable_reranker: bool = False, enable_stance: bool = False) -> tuple:
+    return (subset, view, method, top_k, run_llm, enable_reranker, enable_stance)
 
 
 def is_result_stale(last_settings: tuple | None, current_settings: tuple) -> bool:
@@ -84,6 +84,8 @@ class ClimateRagAppService:
                 raise
         self.retrievers = {name: _CaptureRetriever(retriever) for name, retriever in retrievers.items()}
         self.pipeline = RagPipeline(self.retrievers, self.llm_client, self.config)
+        self._reranker = None
+        self._stance_classifier = None
 
     def close(self):
         if self.docstore is not None:
@@ -93,7 +95,26 @@ class ClimateRagAppService:
     def check_ollama_health(self) -> dict:
         return self.llm_client.check_health()
 
-    def run_query(self, query: str, mode: str, top_k: int = 5, run_llm: bool = True) -> dict:
+    def run_query(self, query: str, mode: str, top_k: int = 5, run_llm: bool = True,
+                  enable_reranker: bool = False, enable_stance: bool = False) -> dict:
+        if mode not in ("tfidf", "dense", "rrf", "no_rag"):
+            raise ValueError(f"Unsupported mode: {mode}")
+        if top_k < 1:
+            raise ValueError("top_k must be positive")
+        if mode != "no_rag" and enable_reranker:
+            from src.retrieval import CrossEncoderReranker, RerankRetriever
+            if self._reranker is None:
+                self._reranker = CrossEncoderReranker()
+            capture = self.retrievers[mode]
+            original = capture.retriever
+            capture.retriever = RerankRetriever(original, self._reranker, candidate_n=50)
+            try:
+                return self._run_query(query, mode, top_k, run_llm, enable_stance)
+            finally:
+                capture.retriever = original
+        return self._run_query(query, mode, top_k, run_llm, enable_stance)
+
+    def _run_query(self, query: str, mode: str, top_k: int, run_llm: bool, enable_stance: bool) -> dict:
         if mode not in ("tfidf", "dense", "rrf", "no_rag"):
             raise ValueError(f"Unsupported mode: {mode}")
         if top_k < 1:
@@ -124,11 +145,18 @@ class ClimateRagAppService:
                 if item is not None:
                     card["component_ranks"] = item.component_ranks
                     card["component_scores"] = item.component_scores
+        if enable_stance and mode != "no_rag":
+            from src.rag import StanceClassifier, group_by_stance
+            if self._stance_classifier is None:
+                self._stance_classifier = StanceClassifier()
+            docs = [{"doc_id": card["doc_id"], "rank": card["rank"], "text": card["provided_text"]} for card in cards]
+            result["stance_groups"] = group_by_stance(self._stance_classifier.classify_batch(query, docs))
         result["evidence_cards"] = cards
         return result
 
-    def run_comparison(self, query: str, modes: list[str], top_k: int = 5, run_llm: bool = True) -> dict[str, dict]:
-        return {mode: self.run_query(query, mode, top_k, run_llm) for mode in modes}
+    def run_comparison(self, query: str, modes: list[str], top_k: int = 5, run_llm: bool = True,
+                       enable_reranker: bool = False, enable_stance: bool = False) -> dict[str, dict]:
+        return {mode: self.run_query(query, mode, top_k, run_llm, enable_reranker, enable_stance) for mode in modes}
 
     @staticmethod
     def load_benchmark_summary(experiments_dir: Path) -> dict | None:

@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FakeRetriever:
+    method_name = "fake"
+
     def __init__(self, results):
         self.results = results
         self.calls = []
@@ -59,7 +61,7 @@ def test_language():
 
 def test_settings_signature_and_staleness():
     settings = build_settings_signature("subset_main", "單一方法", "rrf", 5, True)
-    assert settings == ("subset_main", "單一方法", "rrf", 5, True)
+    assert settings == ("subset_main", "單一方法", "rrf", 5, True, False, False)
     assert not is_result_stale(settings, build_settings_signature("subset_main", "單一方法", "rrf", 5, True))
     assert is_result_stale(None, settings)
     for index, value in enumerate(("smoke", "三方法比較模式", "dense", 6, False)):
@@ -132,3 +134,22 @@ def test_benchmark():
 
 def test_streamlit_syntax():
     ast.parse((ROOT / "src/app/streamlit_app.py").read_text(encoding="utf-8"))
+
+
+def test_optional_models(result, monkeypatch):
+    from src.rag.stance import StanceClassifier
+    from tests.test_stance import FakeNliBackend
+    service, retrievers = make_service([result])
+    class Scorer:
+        def score(self, query, texts):
+            return [0.9] * len(texts)
+    monkeypatch.setattr("src.retrieval.reranker.CrossEncoderReranker", Scorer)
+    service._stance_classifier = StanceClassifier(FakeNliBackend())
+    output = service.run_query("q", "rrf", run_llm=False, enable_reranker=True, enable_stance=True)
+    assert retrievers["rrf"].calls == [("q", 50)]
+    assert output["stance_groups"]["likely_supports"]["items"][0]["text"] == "abcd"
+    assert output["stance_groups"]["likely_refutes"]["empty_message"] == "目前未找到"
+    assert service.run_query("q", "no_rag", run_llm=False, enable_reranker=True, enable_stance=True).get("stance_groups") is None
+    settings = build_settings_signature("smoke", "view", "rrf", 5, False)
+    assert is_result_stale(settings, build_settings_signature("smoke", "view", "rrf", 5, False, True))
+    assert is_result_stale(settings, build_settings_signature("smoke", "view", "rrf", 5, False, False, True))

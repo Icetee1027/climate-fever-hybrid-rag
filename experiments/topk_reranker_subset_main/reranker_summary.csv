@@ -1,0 +1,5 @@
+split,method,num_queries,num_evaluated_queries,model_name,candidate_n,max_length,device,mean_rerank_latency_ms,recall@5,recall@10,ndcg@10,caveat,seed
+test,dense,200,200,cross-encoder/ms-marco-MiniLM-L-6-v2,50,512,mps,0.0,0.44049999999999995,0.55375,0.4722039979945895,The reranker cannot recover documents absent from the top-N candidates.,42
+test,dense+rerank,200,200,cross-encoder/ms-marco-MiniLM-L-6-v2,50,512,mps,350.7866085576825,0.3928333333333333,0.54225,0.45162950802094615,The reranker cannot recover documents absent from the top-N candidates.,42
+test,rrf,200,200,cross-encoder/ms-marco-MiniLM-L-6-v2,50,512,mps,0.0,0.4096666666666667,0.53625,0.45301970036644656,The reranker cannot recover documents absent from the top-N candidates.,42
+test,rrf+rerank,200,200,cross-encoder/ms-marco-MiniLM-L-6-v2,50,512,mps,356.8643652019091,0.3925,0.532,0.4482434325426602,The reranker cannot recover documents absent from the top-N candidates.,42

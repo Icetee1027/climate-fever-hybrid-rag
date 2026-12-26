@@ -103,3 +103,8 @@ class StanceClassifier:
             if not group["items"]:
                 group["empty_message"] = "目前未找到"
         return groups
+
+
+def group_by_stance(judgments: list[StanceJudgment]) -> dict[str, dict[str, Any]]:
+    """Group model predictions, including empty stance categories."""
+    return StanceClassifier().group_by_stance(judgments)

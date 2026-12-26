@@ -1,0 +1,53 @@
+{
+  "sample_count": 13,
+  "labels": [
+    "likely_supports",
+    "likely_refutes",
+    "not_enough_info"
+  ],
+  "per_class": {
+    "likely_supports": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 2
+    },
+    "likely_refutes": {
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "support": 1
+    },
+    "not_enough_info": {
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8,
+      "support": 10
+    }
+  },
+  "macro_f1": 0.43333333333333335,
+  "weighted_f1": 0.6538461538461539,
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      2,
+      8
+    ]
+  ],
+  "confusion_matrix_axes": "rows=gold, columns=predicted",
+  "evaluation_unit": "gold evidence sentence",
+  "seed": 42,
+  "max_samples": 300,
+  "eligible_evidence_items": 13,
+  "model_name": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+}

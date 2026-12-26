@@ -1,0 +1,4 @@
+label,precision,recall,f1,support
+likely_supports,0.0,0.0,0.0,2
+likely_refutes,0.3333333333333333,1.0,0.5,1
+not_enough_info,0.8,0.8,0.8,10

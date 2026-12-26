@@ -1,4 +1,4 @@
-"""Modern editorial Traditional Chinese Streamlit UI for Climate-RAG."""
+"""Modern editorial Traditional Chinese Streamlit UI for Climate-RAG (Light + Dark theme)."""
 import html
 import inspect
 import json
@@ -42,55 +42,237 @@ EXAMPLE_CLAIMS = [
 ]
 
 METHOD_META = {
-    "weighted_rrf": ("Weighted RRF", "#0F766E", "加權混合（最佳）"),
-    "dense": ("Dense", "#0284C7", "語意向量"),
-    "rrf": ("Equal RRF", "#D97706", "等權混合"),
+    "weighted_rrf": ("Weighted RRF", "#14B8A6", "加權混合（最佳）"),
+    "dense": ("Dense", "#0EA5E9", "語意向量"),
+    "rrf": ("Equal RRF", "#F59E0B", "等權混合"),
     "tfidf": ("TF-IDF", "#64748B", "HW2 關鍵字"),
     "no_rag": ("No-RAG", "#94A3B8", "純模型對照"),
 }
 
-CUSTOM_CSS = """
+
+def build_theme_css(dark: bool) -> str:
+    if dark:
+        v = {
+            "bg": "#0B1120",
+            "surface": "#111827",
+            "surface_2": "#1E293B",
+            "sidebar_bg": "#0F172A",
+            "border": "#263244",
+            "border_strong": "#334155",
+            "text": "#F8FAFC",
+            "text_body": "#E2E8F0",
+            "text_muted": "#CBD5E1",
+            "text_subtle": "#94A3B8",
+            "accent": "#14B8A6",
+            "accent_fg": "#042F2E",
+            "chip_teal_bg": "#134E4A",
+            "chip_teal_fg": "#5EEAD4",
+            "chip_teal_bd": "#115E59",
+            "ok_bg": "#064E3B",
+            "ok_fg": "#6EE7B7",
+            "ok_bd": "#065F46",
+            "warn_bg": "#78350F",
+            "warn_fg": "#FDE68A",
+            "warn_bd": "#92400E",
+            "err_bg": "#881337",
+            "err_fg": "#FDA4AF",
+            "err_bd": "#9F1239",
+            "rank_chip_bg": "#1E293B",
+            "rank_chip_fg": "#CBD5E1",
+            "stance_sup_bg": "#064E3B",
+            "stance_sup_fg": "#6EE7B7",
+            "stance_ref_bg": "#881337",
+            "stance_ref_fg": "#FDA4AF",
+            "stance_nei_bg": "#1E293B",
+            "stance_nei_fg": "#CBD5E1",
+            "shadow": "0 4px 16px rgba(0, 0, 0, 0.35)",
+        }
+    else:
+        v = {
+            "bg": "#F8FAFC",
+            "surface": "#FFFFFF",
+            "surface_2": "#F1F5F9",
+            "sidebar_bg": "#EFF4F7",
+            "border": "#E2E8F0",
+            "border_strong": "#CBD5E1",
+            "text": "#0F172A",
+            "text_body": "#1E293B",
+            "text_muted": "#475569",
+            "text_subtle": "#64748B",
+            "accent": "#0F766E",
+            "accent_fg": "#FFFFFF",
+            "chip_teal_bg": "#CCFBF1",
+            "chip_teal_fg": "#0F766E",
+            "chip_teal_bd": "#99F6E4",
+            "ok_bg": "#ECFDF5",
+            "ok_fg": "#047857",
+            "ok_bd": "#A7F3D0",
+            "warn_bg": "#FFFBEB",
+            "warn_fg": "#B45309",
+            "warn_bd": "#FDE68A",
+            "err_bg": "#FFF1F2",
+            "err_fg": "#BE123C",
+            "err_bd": "#FECDD3",
+            "rank_chip_bg": "#F1F5F9",
+            "rank_chip_fg": "#475569",
+            "stance_sup_bg": "#ECFDF5",
+            "stance_sup_fg": "#065F46",
+            "stance_ref_bg": "#FFF1F2",
+            "stance_ref_fg": "#9F1239",
+            "stance_nei_bg": "#F1F5F9",
+            "stance_nei_fg": "#334155",
+            "shadow": "0 2px 10px rgba(15, 23, 42, 0.04)",
+        }
+
+    return f"""
 <style>
-  /* Compact top spacing & hide noisy Streamlit deploy button */
-  .block-container {
-    padding-top: 1.4rem !important;
+  :root {{
+    --cr-bg: {v['bg']};
+    --cr-surface: {v['surface']};
+    --cr-surface-2: {v['surface_2']};
+    --cr-sidebar-bg: {v['sidebar_bg']};
+    --cr-border: {v['border']};
+    --cr-border-strong: {v['border_strong']};
+    --cr-text: {v['text']};
+    --cr-text-body: {v['text_body']};
+    --cr-text-muted: {v['text_muted']};
+    --cr-text-subtle: {v['text_subtle']};
+    --cr-accent: {v['accent']};
+    --cr-shadow: {v['shadow']};
+  }}
+
+  /* Global app + sticky header + sidebar surfaces */
+  .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+    background-color: var(--cr-bg) !important;
+    color: var(--cr-text) !important;
+  }}
+  [data-testid="stHeader"] {{
+    background-color: var(--cr-bg) !important;
+    border-bottom: 1px solid var(--cr-border);
+  }}
+  [data-testid="stSidebar"], [data-testid="stSidebar"] > div:first-child {{
+    background-color: var(--cr-sidebar-bg) !important;
+    color: var(--cr-text) !important;
+    border-right: 1px solid var(--cr-border);
+  }}
+  [data-testid="stSidebar"] label, [data-testid="stSidebar"] p,
+  [data-testid="stSidebar"] span, [data-testid="stSidebar"] h3,
+  [data-testid="stMain"] h1, [data-testid="stMain"] h2,
+  [data-testid="stMain"] h3, [data-testid="stMain"] h4,
+  [data-testid="stMain"] h5, [data-testid="stMain"] p,
+  [data-testid="stMain"] label {{
+    color: var(--cr-text);
+  }}
+  [data-testid="stCaptionContainer"] p {{
+    color: var(--cr-text-subtle) !important;
+  }}
+
+  /* Safe top padding so title NEVER clips beneath Streamlit sticky header */
+  .block-container {{
+    padding-top: 4.1rem !important;
     padding-bottom: 2.5rem !important;
     max-width: 1380px;
-  }
-  [data-testid="stAppDeployButton"] { display: none !important; }
-  [data-testid="stMarkdownContainer"] { line-height: 1.65; }
+  }}
+  [data-testid="stAppDeployButton"] {{ display: none !important; }}
+  [data-testid="stMarkdownContainer"] {{ line-height: 1.65; }}
 
-  /* Compact editorial top header bar */
-  .top-header {
+  /* Form / inputs / buttons / tabs / expanders theming */
+  [data-testid="stForm"] {{
+    background: var(--cr-surface) !important;
+    border: 1px solid var(--cr-border-strong) !important;
+    border-radius: 14px !important;
+    padding: 0.75rem 0.9rem !important;
+    box-shadow: var(--cr-shadow);
+  }}
+  [data-testid="stTextInput"] input,
+  [data-baseweb="select"] > div {{
+    background-color: var(--cr-surface-2) !important;
+    color: var(--cr-text) !important;
+    border-color: var(--cr-border-strong) !important;
+  }}
+  [data-testid="stTextInput"] input::placeholder {{
+    color: var(--cr-text-subtle) !important;
+  }}
+  [data-testid="stVerticalBlockBorderWrapper"] {{
+    background-color: var(--cr-surface);
+    border-color: var(--cr-border) !important;
+  }}
+  [data-testid="stExpander"] {{
+    background-color: var(--cr-surface);
+    border-color: var(--cr-border) !important;
+    border-radius: 10px;
+  }}
+  [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {{
+    color: var(--cr-text-body) !important;
+  }}
+  [data-testid="stTabs"] button[role="tab"] {{
+    color: var(--cr-text-muted) !important;
+  }}
+  [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
+    color: var(--cr-accent) !important;
+  }}
+  div.stButton > button[kind="secondary"],
+  [data-testid="stFormSubmitButton"] > button[kind="secondary"] {{
+    background-color: var(--cr-surface) !important;
+    color: var(--cr-text-body) !important;
+    border: 1px solid var(--cr-border-strong) !important;
+    border-radius: 10px !important;
+    font-weight: 500;
+  }}
+  div.stButton > button[kind="secondary"]:hover,
+  [data-testid="stFormSubmitButton"] > button[kind="secondary"]:hover {{
+    border-color: var(--cr-accent) !important;
+    color: var(--cr-accent) !important;
+  }}
+  [data-testid="stFormSubmitButton"] > button[kind="primary"] {{
+    background-color: var(--cr-accent) !important;
+    color: {v['accent_fg']} !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 600;
+  }}
+  [data-testid="stMetric"] {{
+    background: var(--cr-surface) !important;
+    border: 1px solid var(--cr-border) !important;
+    border-left: 4px solid var(--cr-accent) !important;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    box-shadow: var(--cr-shadow);
+  }}
+  [data-testid="stMetricValue"] {{ color: var(--cr-text) !important; }}
+  [data-testid="stMetricLabel"] p {{ color: var(--cr-text-muted) !important; }}
+
+  /* Compact editorial header */
+  .top-header {{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.25rem 0 0.85rem 0;
-    margin-bottom: 0.6rem;
-    border-bottom: 1px solid #E2E8F0;
-  }
-  .brand-title {
-    font-size: 1.65rem;
+    padding: 0.25rem 0 0.9rem 0;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid var(--cr-border);
+  }}
+  .brand-title {{
+    font-size: 1.7rem;
     font-weight: 800;
-    color: #0F172A;
+    color: var(--cr-text);
     letter-spacing: -0.02em;
     margin: 0;
-    line-height: 1.15;
-  }
-  .brand-sub {
+    line-height: 1.2;
+  }}
+  .brand-sub {{
     font-size: 0.88rem;
-    color: #475569;
-    margin: 0.15rem 0 0 0;
-  }
-  .header-chips {
+    color: var(--cr-text-muted);
+    margin: 0.2rem 0 0 0;
+  }}
+  .header-chips {{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
-  }
-  .chip {
+  }}
+  .chip {{
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -98,94 +280,62 @@ CUSTOM_CSS = """
     padding: 0.22rem 0.72rem;
     font-size: 0.78rem;
     font-weight: 600;
-    background: #FFFFFF;
-    color: #334155;
-    border: 1px solid #E2E8F0;
-  }
-  .chip-teal {
-    background: #CCFBF1;
-    color: #0F766E;
-    border-color: #99F6E4;
-  }
-  .chip-ok {
-    background: #ECFDF5;
-    color: #047857;
-    border-color: #A7F3D0;
-  }
-  .chip-warn {
-    background: #FFFBEB;
-    color: #B45309;
-    border-color: #FDE68A;
-  }
-  .chip-err {
-    background: #FFF1F2;
-    color: #BE123C;
-    border-color: #FECDD3;
-  }
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .dot-ok { background: #10B981; }
-  .dot-warn { background: #F59E0B; }
-  .dot-err { background: #F43F5E; }
-
-  /* Search bar surface */
-  [data-testid="stForm"] {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 14px !important;
-    padding: 0.75rem 0.9rem !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-  }
+    background: var(--cr-surface);
+    color: var(--cr-text-body);
+    border: 1px solid var(--cr-border);
+  }}
+  .chip-teal {{ background: {v['chip_teal_bg']}; color: {v['chip_teal_fg']}; border-color: {v['chip_teal_bd']}; }}
+  .chip-ok {{ background: {v['ok_bg']}; color: {v['ok_fg']}; border-color: {v['ok_bd']}; }}
+  .chip-warn {{ background: {v['warn_bg']}; color: {v['warn_fg']}; border-color: {v['warn_bd']}; }}
+  .chip-err {{ background: {v['err_bg']}; color: {v['err_fg']}; border-color: {v['err_bd']}; }}
+  .dot {{ width: 7px; height: 7px; border-radius: 50%; display: inline-block; }}
+  .dot-ok {{ background: #10B981; }}
+  .dot-warn {{ background: #F59E0B; }}
+  .dot-err {{ background: #F43F5E; }}
 
   /* Run context ribbon */
-  .run-ribbon {
+  .run-ribbon {{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
     border-radius: 12px;
     padding: 0.65rem 1rem;
     margin: 0.65rem 0 0.9rem 0;
-  }
-  .run-claim {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: #0F172A;
-  }
-  .run-meta {
-    font-size: 0.78rem;
-    color: #64748B;
-  }
+  }}
+  .run-claim {{ font-size: 0.96rem; font-weight: 700; color: var(--cr-text); }}
+  .run-meta {{ font-size: 0.78rem; color: var(--cr-text-subtle); }}
 
   /* Answer card & inline citation pills */
-  .answer-card {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-left: 4px solid #0F766E;
+  .answer-card {{
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+    border-left: 4px solid var(--cr-accent);
     border-radius: 12px;
     padding: 1.15rem 1.3rem;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    box-shadow: var(--cr-shadow);
     font-size: 0.97rem;
     line-height: 1.75;
-    color: #1E293B;
+    color: var(--cr-text-body);
     margin-bottom: 0.65rem;
-  }
-  .answer-label {
+  }}
+  .answer-label {{
     font-size: 0.76rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #0F766E;
+    color: var(--cr-accent);
     margin-bottom: 0.5rem;
-  }
-  .cite-pill {
+  }}
+  .compare-answer {{
+    font-size: 0.9rem;
+    line-height: 1.68;
+    color: var(--cr-text-body);
+  }}
+  .cite-pill {{
     display: inline-block;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.78em;
@@ -193,157 +343,38 @@ CUSTOM_CSS = """
     padding: 0.05rem 0.42rem;
     border-radius: 6px;
     margin: 0 0.08rem;
-    vertical-align: baseline;
-  }
-  .cite-pill.valid {
-    background: #D1FAE5;
-    color: #065F46;
-    border: 1px solid #A7F3D0;
-  }
-  .cite-pill.invalid {
-    background: #FFE4E6;
-    color: #9F1239;
-    border: 1px solid #FECDD3;
-  }
+  }}
+  .cite-pill.valid {{ background: {v['ok_bg']}; color: {v['ok_fg']}; border: 1px solid {v['ok_bd']}; }}
+  .cite-pill.invalid {{ background: {v['err_bg']}; color: {v['err_fg']}; border: 1px solid {v['err_bd']}; }}
 
-  /* Citation & status summary bar */
-  .cite-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0.35rem 0 0.4rem 0;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 0.14rem 0.55rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-  .badge.cited { background: #D1FAE5; color: #065F46; }
-  .badge.truncated { background: #FEF3C7; color: #92400E; }
-  .badge.invalid { background: #FFE4E6; color: #9F1239; }
-  .badge.nli { background: #E2E8F0; color: #334155; }
-  .badge.rank-chip {
-    background: #F1F5F9;
-    color: #475569;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 500;
-  }
+  /* Badges & source cards */
+  .cite-bar {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.35rem 0 0.4rem 0; }}
+  .badge {{ display: inline-flex; align-items: center; border-radius: 999px; padding: 0.14rem 0.55rem; font-size: 0.75rem; font-weight: 600; }}
+  .badge.cited {{ background: {v['ok_bg']}; color: {v['ok_fg']}; }}
+  .badge.truncated {{ background: {v['warn_bg']}; color: {v['warn_fg']}; }}
+  .badge.invalid {{ background: {v['err_bg']}; color: {v['err_fg']}; }}
+  .badge.nli {{ background: {v['rank_chip_bg']}; color: {v['rank_chip_fg']}; }}
+  .badge.rank-chip {{ background: {v['rank_chip_bg']}; color: {v['rank_chip_fg']}; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 500; }}
 
-  /* Evidence source card */
-  .src-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-    margin-bottom: 0.35rem;
-  }
-  .rank-circle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: #0F766E;
-    color: #FFFFFF;
-    font-size: 0.75rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-  .rank-circle.muted {
-    background: #64748B;
-  }
-  .src-title {
-    font-size: 0.94rem;
-    font-weight: 700;
-    color: #0F172A;
-  }
-  .src-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.76rem;
-    color: #64748B;
-    margin-bottom: 0.45rem;
-  }
-  .src-preview {
-    font-size: 0.86rem;
-    color: #334155;
-    line-height: 1.55;
-    margin-bottom: 0.35rem;
-  }
+  .src-header {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; }}
+  .rank-circle {{ display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cr-accent); color: {v['accent_fg']}; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }}
+  .rank-circle.muted {{ background: #64748B; color: #FFFFFF; }}
+  .src-title {{ font-size: 0.94rem; font-weight: 700; color: var(--cr-text); }}
+  .src-meta {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.76rem; color: var(--cr-text-subtle); margin-bottom: 0.45rem; }}
+  .src-preview {{ font-size: 0.86rem; color: var(--cr-text-body); line-height: 1.55; margin-bottom: 0.35rem; }}
 
-  /* Compare method header strip */
-  .method-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.55rem 0.85rem;
-    border-radius: 10px 10px 0 0;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-bottom: none;
-    border-top: 4px solid #64748B;
-    font-weight: 700;
-    color: #0F172A;
-    font-size: 0.92rem;
-  }
-  .method-tag {
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: #64748B;
-  }
+  .method-head {{ display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.85rem; border-radius: 10px 10px 0 0; background: var(--cr-surface); border: 1px solid var(--cr-border); border-bottom: none; border-top: 4px solid #64748B; font-weight: 700; color: var(--cr-text); font-size: 0.92rem; }}
+  .method-tag {{ font-size: 0.74rem; font-weight: 500; color: var(--cr-text-subtle); }}
 
-  /* Stance column headers */
-  .stance-head {
-    font-size: 0.86rem;
-    font-weight: 700;
-    padding: 0.4rem 0.65rem;
-    border-radius: 8px;
-    margin-bottom: 0.5rem;
-  }
-  .stance-supports { background: #ECFDF5; color: #065F46; border-left: 3px solid #10B981; }
-  .stance-refutes { background: #FFF1F2; color: #9F1239; border-left: 3px solid #F43F5E; }
-  .stance-nei { background: #F1F5F9; color: #334155; border-left: 3px solid #64748B; }
+  .stance-head {{ font-size: 0.86rem; font-weight: 700; padding: 0.4rem 0.65rem; border-radius: 8px; margin-bottom: 0.5rem; }}
+  .stance-supports {{ background: {v['stance_sup_bg']}; color: {v['stance_sup_fg']}; border-left: 3px solid #10B981; }}
+  .stance-refutes {{ background: {v['stance_ref_bg']}; color: {v['stance_ref_fg']}; border-left: 3px solid #F43F5E; }}
+  .stance-nei {{ background: {v['stance_nei_bg']}; color: {v['stance_nei_fg']}; border-left: 3px solid #64748B; }}
 
-  /* KPI metric polish */
-  [data-testid="stMetric"] {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-left: 4px solid #0F766E;
-    border-radius: 12px;
-    padding: 0.85rem 1rem;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  }
-
-  /* Sidebar group header */
-  .sb-section {
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #64748B;
-    margin: 0.8rem 0 0.35rem 0;
-  }
-  .sb-status {
-    border-radius: 10px;
-    padding: 0.65rem 0.8rem;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
-  }
-
-  /* Clean example buttons */
-  div.stButton > button {
-    border-radius: 10px;
-    font-weight: 500;
-  }
+  .sb-section {{ font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cr-text-subtle); margin: 0.8rem 0 0.35rem 0; }}
+  .sb-status {{ border-radius: 10px; padding: 0.65rem 0.8rem; font-size: 0.82rem; line-height: 1.45; border: 1px solid var(--cr-border); background: var(--cr-surface); color: var(--cr-text-body); }}
+  .empty-hero {{ text-align: center; padding: 2.2rem 1rem; color: var(--cr-text-muted); background: var(--cr-surface); border: 1px dashed var(--cr-border-strong); border-radius: 14px; margin-top: 0.8rem; }}
+  .empty-hero-title {{ font-size: 1.05rem; font-weight: 700; color: var(--cr-text); margin-bottom: 0.35rem; }}
 </style>
 """
 
@@ -391,7 +422,10 @@ def show_citations(result, compact=False):
         invalid = citation.get("invalid_cited_ids", [])
         if valid and not compact:
             valid_html = " ".join(f'<span class="cite-pill valid">[{html.escape(v)}]</span>' for v in valid)
-            st.markdown(f'<div style="font-size:0.82rem;color:#475569;margin-bottom:0.25rem;">引用來源：{valid_html}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div style="font-size:0.82rem;color:var(--cr-text-muted);margin-bottom:0.25rem;">引用來源：{valid_html}</div>',
+                unsafe_allow_html=True,
+            )
         if invalid:
             st.warning("未在上下文之無效 ID 警告：" + ", ".join(invalid))
         if not compact:
@@ -481,7 +515,7 @@ def show_prompt_expander(result):
 
 
 def show_single_result(result):
-    label, color, desc = METHOD_META.get(result["mode"], (result["mode"].upper(), "#0F766E", ""))
+    label, color, desc = METHOD_META.get(result["mode"], (result["mode"].upper(), "#14B8A6", ""))
     has_sources = bool(result.get("evidence_cards"))
     if has_sources:
         left, right = st.columns([1.35, 1.0], gap="large")
@@ -517,7 +551,10 @@ def show_comparison(output, run_llm):
                 f'<span class="badge cited">{html.escape(doc_id)}（{" / ".join(methods)}）</span>'
                 for doc_id, methods in overlap.items()
             )
-            st.markdown(f'<div class="cite-bar"><span style="font-size:0.8rem;color:#475569;font-weight:600;">跨方法共同命中：</span>{chips}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="cite-bar"><span style="font-size:0.8rem;color:var(--cr-text-muted);font-weight:600;">跨方法共同命中：</span>{chips}</div>',
+                unsafe_allow_html=True,
+            )
         else:
             st.caption("跨方法共同命中：無")
 
@@ -538,7 +575,7 @@ def show_comparison(output, run_llm):
                     show_status(result)
                     if result.get("answer"):
                         rendered = highlight_inline_citations(result["answer"], result.get("citation_check"))
-                        st.markdown(f'<div style="font-size:0.9rem;line-height:1.68;color:#1E293B;">{rendered}</div>', unsafe_allow_html=True)
+                        st.markdown(f'<div class="compare-answer">{rendered}</div>', unsafe_allow_html=True)
                 show_citations(result, compact=True)
 
     st.markdown("#### 🔍 各方法證據來源與詳細資訊")
@@ -553,7 +590,7 @@ def show_comparison(output, run_llm):
             show_prompt_expander(result)
 
 
-def show_benchmark():
+def show_benchmark(dark_mode: bool = False):
     try:
         tables = format_benchmark_display_tables(ROOT / "experiments")
         raw = tables["raw"]
@@ -575,15 +612,15 @@ def show_benchmark():
         with tabs[0]:
             c1, c2 = st.columns(2, gap="large")
             with c1:
-                st.altair_chart(build_retrieval_quality_chart(summary), width="stretch")
+                st.altair_chart(build_retrieval_quality_chart(summary, dark=dark_mode), width="stretch")
             with c2:
-                st.altair_chart(build_latency_tradeoff_chart(summary), width="stretch")
+                st.altair_chart(build_latency_tradeoff_chart(summary, dark=dark_mode), width="stretch")
             with st.expander("檢視格式化數據明細表"):
                 st.dataframe(tables["core"], hide_index=True, width="stretch")
         with tabs[1]:
-            st.altair_chart(build_topk_tradeoff_chart(raw["topk"]), width="stretch")
+            st.altair_chart(build_topk_tradeoff_chart(raw["topk"], dark=dark_mode), width="stretch")
             st.caption("K=5 與 K=10 的取捨：隨 K 增加召回率上升，但 K=10 時上下文丟檔率急升（Dense 達 97.5%）。")
-            st.altair_chart(build_reranker_comparison_chart(raw["reranker"]), width="stretch")
+            st.altair_chart(build_reranker_comparison_chart(raw["reranker"], dark=dark_mode), width="stretch")
             with st.expander("檢視格式化數據明細表"):
                 st.dataframe(tables["topk_reranker"], hide_index=True, width="stretch")
         with tabs[2]:
@@ -592,14 +629,14 @@ def show_benchmark():
             a.metric("頁面層級對齊率", f"{alignment['page_match_rate']:.0%}", f"{alignment['page_matched_count']:,} / {alignment['total_evidence_items']:,}")
             b.metric("摘要逐字句子對齊率", f"{alignment['sentence_match_rate']:.2%}", f"{alignment['sentence_in_doc_matched_count']} 筆")
             c.metric("原句層級 NLI Macro-F1", f"{raw['stance_metrics']['sentence_level_gold_eval']['macro_f1']:.4f}", "n = 300 句")
-            st.altair_chart(build_stance_confusion_heatmap(raw["stance_metrics"]), width="stretch")
+            st.altair_chart(build_stance_confusion_heatmap(raw["stance_metrics"], dark=dark_mode), width="stretch")
             st.caption("原始 Climate-FEVER 證據句取自維基全文，而 MTEB 語料以摘要為主，因此兩者分開呈報。")
             with st.expander("檢視格式化數據明細表"):
                 st.dataframe(tables["stance_alignment"], hide_index=True, width="stretch")
         with tabs[3]:
             dimensions = {"長度（短 / 中 / 長）": "length_bucket", "是否複合句": "is_compound", "是否含數值": "has_numeric", "詞彙重疊率": "lexical_overlap_bucket"}
             dimension = st.selectbox("選擇查詢類型維度", list(dimensions))
-            st.altair_chart(build_query_type_chart(raw["query_type"], dimensions[dimension]), width="stretch")
+            st.altair_chart(build_query_type_chart(raw["query_type"], dimensions[dimension], dark=dark_mode), width="stretch")
             st.caption("表面規則僅供誤差分析；低詞彙重疊組僅 20 題，估計具波動性。")
             st.markdown("##### 代表性勝負案例")
             case_cols = st.columns(2, gap="medium")
@@ -612,7 +649,7 @@ def show_benchmark():
             with st.expander("檢視格式化數據明細表"):
                 st.dataframe(tables["query_types"], hide_index=True, width="stretch")
         with tabs[4]:
-            st.altair_chart(build_rag_pilot_chart(raw["rag_summary"]), width="stretch")
+            st.altair_chart(build_rag_pilot_chart(raw["rag_summary"], dark=dark_mode), width="stretch")
             st.caption("每模式 6 題保留測試集真機實測（24 次 Ollama 呼叫）；四組無效引用 ID 皆為 0。")
             with st.expander("檢視格式化數據明細表"):
                 st.dataframe(tables["rag_pilot"], hide_index=True, width="stretch")
@@ -622,11 +659,12 @@ def show_benchmark():
 
 def main():
     st.set_page_config(page_title="Climate-RAG · 氣候主張證據檢索與 RAG", page_icon="🌍", layout="wide")
-    st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
     has_weighted = weighted_available()
 
     with st.sidebar:
         st.markdown("### ⚙️ 系統控制面板")
+        dark_mode = st.toggle("🌙 深色模式", value=False, key="dark_mode")
+
         st.markdown('<div class="sb-section">檢索設定</div>', unsafe_allow_html=True)
         subset = st.selectbox("資料子集", ["subset_main", "smoke"])
         view = st.radio("檢視模式", ["單一方法", "三方法比較模式"])
@@ -650,15 +688,17 @@ def main():
         health = client.check_health()
         if not health["reachable"]:
             status_chip = '<span class="chip chip-err"><span class="dot dot-err"></span>Ollama 未連線</span>'
-            st.markdown(f'<div class="sb-status"><strong style="color:#BE123C;">● Ollama 未連線</strong><br><span style="color:#64748B;">{html.escape(str(health["error"]))}</span></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="sb-status"><strong style="color:#F43F5E;">● Ollama 未連線</strong><br><span style="color:var(--cr-text-subtle);">{html.escape(str(health["error"]))}</span></div>', unsafe_allow_html=True)
         elif not health["model_available"]:
             status_chip = '<span class="chip chip-warn"><span class="dot dot-warn"></span>缺少 llama3.1:8b</span>'
-            st.markdown(f'<div class="sb-status"><strong style="color:#B45309;">● 缺少模型 {html.escape(model_name)}</strong><br>請執行 <code>ollama pull {html.escape(model_name)}</code></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="sb-status"><strong style="color:#F59E0B;">● 缺少模型 {html.escape(model_name)}</strong><br>請執行 <code>ollama pull {html.escape(model_name)}</code></div>', unsafe_allow_html=True)
         else:
             status_chip = f'<span class="chip chip-ok"><span class="dot dot-ok"></span>Ollama · {html.escape(model_name)} 就緒</span>'
-            st.markdown(f'<div class="sb-status"><strong style="color:#047857;">● 本機推論就緒</strong><br><span style="color:#64748B;">模型：{html.escape(model_name)}（離線可用）</span></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="sb-status"><strong style="color:#10B981;">● 本機推論就緒</strong><br><span style="color:var(--cr-text-subtle);">模型：{html.escape(model_name)}（離線可用）</span></div>', unsafe_allow_html=True)
 
-    # Compact editorial header bar (fits cleanly above the fold)
+    st.markdown(build_theme_css(dark_mode), unsafe_allow_html=True)
+
+    # Compact editorial header bar (clears sticky stHeader with zero clipping)
     corpus_label = "50,000 篇語料" if subset == "subset_main" else "2,000 篇測試語料"
     st.markdown(
         f'<div class="top-header">'
@@ -755,15 +795,15 @@ def main():
                 show_single_result(next(iter(output.values())))
         else:
             st.markdown(
-                '<div style="text-align:center;padding:2.2rem 1rem;color:#64748B;background:#FFFFFF;border:1px dashed #CBD5E1;border-radius:14px;margin-top:0.8rem;">'
-                '<div style="font-size:1.05rem;font-weight:700;color:#334155;margin-bottom:0.35rem;">輸入英文氣候主張，或點擊上方範例按鈕開始</div>'
-                '<div style="font-size:0.86rem;">左側面板可切換單一方法（預設 <b>Weighted RRF</b>）與多方法比較、調整 Top-K、開啟 Reranker 與 NLI 立場分析</div>'
+                '<div class="empty-hero">'
+                '<div class="empty-hero-title">輸入英文氣候主張，或點擊上方範例按鈕開始</div>'
+                '<div style="font-size:0.86rem;">左側面板可切換深色／淺色主題、單一方法（預設 <b>Weighted RRF</b>）與多方法比較、調整 Top-K、開啟 Reranker 與 NLI 立場分析</div>'
                 '</div>',
                 unsafe_allow_html=True,
             )
 
     with benchmark:
-        show_benchmark()
+        show_benchmark(dark_mode=dark_mode)
 
 
 if __name__ == "__main__":

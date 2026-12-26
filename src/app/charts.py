@@ -25,28 +25,33 @@ def _data(rows):
     return alt.Data(values=rows)
 
 
-def _style(chart):
+def _style(chart, dark: bool = False):
+    grid = '#263244' if dark else '#E2E8F0'
+    domain = '#334155' if dark else '#CBD5E1'
+    fg = '#F8FAFC' if dark else '#0F172A'
+    muted = '#CBD5E1' if dark else '#475569'
     return (chart.configure_view(stroke=None).configure(background='transparent')
-            .configure_axis(labelFontSize=12, titleFontSize=13, gridColor='#E2E8F0', domainColor='#CBD5E1')
-            .configure_legend(labelFontSize=12, titleFontSize=12)
-            .configure_title(fontSize=16, subtitleFontSize=12, anchor='start', color='#0F172A'))
+            .configure_axis(labelFontSize=12, titleFontSize=13, labelColor=muted, titleColor=fg, gridColor=grid, domainColor=domain)
+            .configure_legend(labelFontSize=12, titleFontSize=12, labelColor=muted, titleColor=fg)
+            .configure_title(fontSize=16, subtitleFontSize=12, anchor='start', color=fg, subtitleColor=muted))
 
 
-def _bars(rows, title, subtitle=None, x_title='評估指標', sort=None):
+def _bars(rows, title, subtitle=None, x_title='評估指標', sort=None, dark: bool = False):
+    text_color = '#F8FAFC' if dark else '#1E293B'
     base = alt.Chart(_data(rows)).encode(
         x=alt.X('metric:N', title=x_title, sort=sort, axis=alt.Axis(labelAngle=0), scale=alt.Scale(paddingInner=0.12)), xOffset=alt.XOffset('method:N', sort=list(PALETTE), scale=alt.Scale(paddingInner=0.1)),
         y=alt.Y('value:Q', title='分數', scale=alt.Scale(domain=[0, 0.60])), color=_color(rows),
         tooltip=[alt.Tooltip('method:N', title='方法'), alt.Tooltip('metric:N', title='指標'), alt.Tooltip('value:Q', title='分數', format='.3f')])
-    return (base.mark_bar() + base.mark_text(dy=-6, color='#1E293B', fontSize=11).encode(text=alt.Text('value:Q', format='.3f'))).properties(title=alt.Title(title, subtitle=subtitle or []), width=540, height=360)
+    return (base.mark_bar() + base.mark_text(dy=-6, color=text_color, fontSize=11).encode(text=alt.Text('value:Q', format='.3f'))).properties(title=alt.Title(title, subtitle=subtitle or []), width=540, height=360)
 
 
-def build_retrieval_quality_chart(summary):
+def build_retrieval_quality_chart(summary, dark: bool = False):
     rows = [{'method': m, 'metric': label, 'value': v['metrics'][key]} for m, v in summary['quality'].items()
             for key, label in [('recall@5', 'Recall@5'), ('recall@10', 'Recall@10'), ('ndcg@10', 'nDCG@10')]]
-    return _style(_bars(rows, '核心檢索品質'))
+    return _style(_bars(rows, '核心檢索品質', dark=dark), dark=dark)
 
 
-def build_latency_tradeoff_chart(summary):
+def build_latency_tradeoff_chart(summary, dark: bool = False):
     rows = [{'method': m, 'latency': summary['latency']['methods'][m]['warm']['mean_ms'],
              'ndcg': v['metrics']['ndcg@10'], 'recall': v['metrics']['recall@10']}
             for m, v in summary['quality'].items() if m in summary['latency']['methods']]
@@ -61,7 +66,7 @@ def build_latency_tradeoff_chart(summary):
                'weighted_rrf': (0, -24, 'center'), 'rrf': (0, 26, 'center')}
     for method, (dx, dy, align) in offsets.items():
         chart += base.transform_filter(alt.datum.method == method).mark_text(dx=dx, dy=dy, align=align, fontSize=12).encode(text='label:N')
-    return _style(chart.properties(title=alt.Title('速度與品質', subtitle='泡泡大小表示 Recall@10'), width=520, height=360))
+    return _style(chart.properties(title=alt.Title('速度與品質', subtitle='泡泡大小表示 Recall@10'), width=520, height=360), dark=dark)
 
 
 def _topk_rows(data):
@@ -70,7 +75,7 @@ def _topk_rows(data):
             for split, methods in data.items() for method, ks in methods.items() for k, values in ks.items()]
 
 
-def build_topk_tradeoff_chart(topk_data):
+def build_topk_tradeoff_chart(topk_data, dark: bool = False):
     rows = [r for r in _topk_rows(topk_data) if r.get('split') == 'test']
     quality, tokens, rates = [], [], []
     for r in rows:
@@ -85,42 +90,44 @@ def build_topk_tradeoff_chart(topk_data):
     token = alt.Chart(_data(tokens)).mark_line(point=True).encode(x=x, y=alt.Y('value:Q', title='平均上下文 Token'), color=_color(rows), tooltip=['method:N', 'k:Q', alt.Tooltip('value:Q', format='.1f')])
     rate = alt.Chart(_data(rates)).mark_line(point=True).encode(x=x, y=alt.Y('value:Q', title='截斷率 / 丟檔率', axis=alt.Axis(format='%'), scale=alt.Scale(domain=[0,1])), color=_color(rows), strokeDash=alt.StrokeDash('metric:N', title='比率', scale=alt.Scale(range=[[2, 3], [2, 3]])), tooltip=['method:N', 'k:Q', 'metric:N', alt.Tooltip('value:Q', format='.1%')])
     right = (token + rate).resolve_scale(y='independent').properties(title=alt.Title('上下文負擔', subtitle='實線 = 平均 Token｜點線 = 截斷率 / 丟檔率'), width=300, height=280)
-    return _style(alt.hconcat(left, right))
+    return _style(alt.hconcat(left, right), dark=dark)
 
 
-def build_reranker_comparison_chart(rerank_data):
+def build_reranker_comparison_chart(rerank_data, dark: bool = False):
     data = rerank_data if isinstance(rerank_data, list) else rerank_data.get('results', rerank_data.get('rows', []))
     rows = [{'method': r['method'], 'metric': label, 'value': r[key]} for r in data for key,label in [('recall@5','Recall@5'),('recall@10','Recall@10'),('ndcg@10','nDCG@10')]]
     lat = '；'.join(f"{r['method']}: {r.get('mean_rerank_latency_ms', 0):.1f} ms" for r in data if '+rerank' in r['method'])
-    return _style(_bars(rows, 'Reranker 前後比較', ['平均額外重排延遲：'+lat]))
+    return _style(_bars(rows, 'Reranker 前後比較', ['平均額外重排延遲：'+lat], dark=dark), dark=dark)
 
 
-def build_stance_confusion_heatmap(stance_metrics):
+def build_stance_confusion_heatmap(stance_metrics, dark: bool = False):
+    text_fg = '#F8FAFC' if dark else '#0F172A'
     e = stance_metrics['sentence_level_gold_eval']; labels=e['labels']; matrix=e['confusion_matrix']
     rows=[{'gold': g, 'predicted': p, 'count': matrix[i][j]} for i,g in enumerate(labels) for j,p in enumerate(labels)]
     base=alt.Chart(_data(rows)).encode(x=alt.X('predicted:N', title='預測立場', sort=labels, axis=alt.Axis(labelAngle=0)), y=alt.Y('gold:N', title='標準立場', sort=labels), tooltip=['gold:N','predicted:N','count:Q'])
     heat=(base.mark_rect().encode(color=alt.Color('count:Q', title='數量', scale=alt.Scale(scheme='tealblues'))) + base.mark_text(fontSize=14, fontWeight='bold').encode(text='count:Q', color=alt.condition(alt.datum.count > max(max(r) for r in matrix)/2, alt.value('white'), alt.value('#0F172A')))).properties(title=f"句子立場混淆矩陣 (n={e['sample_count']})", width=300, height=260)
     f1=[{'label': k, 'f1': v['f1']} for k,v in e['per_class'].items()]
     f1_base=alt.Chart(_data(f1)).encode(y=alt.Y('label:N', title='類別', sort=labels), x=alt.X('f1:Q', title='F1', scale=alt.Scale(domain=[0,1.05])), tooltip=['label:N',alt.Tooltip('f1:Q',format='.3f')])
-    bars=(f1_base.mark_bar(color='#0F766E') + f1_base.mark_text(dx=6, align='left', color='#0F172A').encode(text=alt.Text('f1:Q', format='.3f'))).properties(title='各類別 F1', width=250, height=260)
-    return _style(alt.hconcat(heat,bars))
+    bars=(f1_base.mark_bar(color='#14B8A6' if dark else '#0F766E') + f1_base.mark_text(dx=6, align='left', color=text_fg).encode(text=alt.Text('f1:Q', format='.3f'))).properties(title='各類別 F1', width=250, height=260)
+    return _style(alt.hconcat(heat,bars), dark=dark)
 
 
-def build_query_type_chart(query_type_data, dimension='length_bucket'):
+def build_query_type_chart(query_type_data, dimension='length_bucket', dark: bool = False):
     rows=[{'method': m, 'metric': f"{g['bucket']} (n={g['count']})", 'value': v['ndcg@10']} for g in query_type_data['groups'] if g['dimension']==dimension for m,v in g['methods'].items()]
     order = ['short', 'low', 'false', 'medium', 'long', 'high', 'true']
     groups = [g for g in query_type_data['groups'] if g['dimension'] == dimension]
     groups.sort(key=lambda g: order.index(str(g['bucket']).lower()) if str(g['bucket']).lower() in order else len(order))
     labels = [f"{g['bucket']} (n={g['count']})" for g in groups]
-    return _style(_bars(rows, '查詢類型 · nDCG@10', x_title='分組類別', sort=labels).properties(width=520, height=360))
+    return _style(_bars(rows, '查詢類型 · nDCG@10', x_title='分組類別', sort=labels, dark=dark).properties(width=520, height=360), dark=dark)
 
 
-def build_rag_pilot_chart(rag_summary):
+def build_rag_pilot_chart(rag_summary, dark: bool = False):
+    text_fg = '#F8FAFC' if dark else '#0F172A'
     rows=[{'method': m, 'citation': v['auto_citation_existence_rate']*100, 'seconds': v['mean_latency_ms']/1000} for m,v in rag_summary['modes'].items()]
     def panel(field, title, unit):
         base=alt.Chart(_data(rows)).encode(x=alt.X('method:N',title='模式',sort=list(PALETTE), axis=alt.Axis(labelAngle=0)), y=alt.Y(field+':Q',title=title, scale=alt.Scale(domain=[0, 112 if field == 'citation' else 25])), color=_color(rows), tooltip=['method:N', alt.Tooltip(field+':Q', format='.1f', title=title)])
-        return (base.mark_bar() + base.mark_text(dy=-7,color='#0F172A',fontSize=12).encode(text=alt.Text(field+':Q',format='.1f'))).properties(title=title, width=300,height=280)
-    return _style(alt.hconcat(panel('citation','有效引用檢出率 (%)','%'),panel('seconds','平均總耗時 (秒)','秒')))
+        return (base.mark_bar() + base.mark_text(dy=-7,color=text_fg,fontSize=12).encode(text=alt.Text(field+':Q',format='.1f'))).properties(title=title, width=300,height=280)
+    return _style(alt.hconcat(panel('citation','有效引用檢出率 (%)','%'),panel('seconds','平均總耗時 (秒)','秒')), dark=dark)
 
 
 def export_all_charts(experiments_dir: Path, output_dir: Path) -> list[Path]:

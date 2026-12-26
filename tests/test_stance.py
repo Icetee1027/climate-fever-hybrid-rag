@@ -110,7 +110,7 @@ def test_transformers_backend_detects_pair_truncation(monkeypatch):
             ids = [[0] * (len(p.split()) + len(h.split()) + 3) for p, h in zip(premises, hypotheses)]
             if not kwargs["truncation"]:
                 return {"input_ids": ids}
-            return {"input_ids": Tensor(ids)}
+            return {"input_ids": Tensor([row[:kwargs["max_length"]] for row in ids])}
 
     class Model:
         def __call__(self, **inputs):
@@ -118,9 +118,11 @@ def test_transformers_backend_detects_pair_truncation(monkeypatch):
 
     backend = TransformersNliBackend.__new__(TransformersNliBackend)
     backend.tokenizer, backend.model = Tokenizer(), Model()
-    backend.max_length, backend.batch_size, backend.device = 6, 1, "cpu"
+    backend.max_length, backend.batch_size, backend.device = 6, 2, "cpu"
     backend.label_indices = {"entailment": 0, "contradiction": 1, "neutral": 2}
-    assert len(backend.predict_proba([("one", "claim"), ("one two three", "claim")])) == 2
-    assert backend.last_truncated == [False, True]
+    pairs = [("one two three", "claim"), ("one two", "claim"),
+             ("one", "claim"), ("one two three four", "claim"), ("one", "claim")]
+    assert len(backend.predict_proba(pairs)) == len(pairs)
+    assert backend.last_truncated == [True, False, False, True, False]
     backend.predict_proba([("one", "claim")])
     assert backend.last_truncated == [False]

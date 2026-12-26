@@ -63,3 +63,30 @@ def test_mock_end_to_end(tmp_path):
     cases = json.loads((tmp_path / "case_analysis.json").read_text())
     assert cases["dense_beats_tfidf"][0]["query_id"] == "q1"
     assert cases["all_failed_top10"][0]["query_id"] == "q2"
+
+
+def test_four_method_output_and_relative_metadata(tmp_path):
+    class MockRetriever:
+        def __init__(self, ids):
+            self.ids = ids
+        def search(self, query, top_k=10):
+            return [SimpleNamespace(doc_id=doc_id) for doc_id in self.ids[:top_k]]
+    methods = {name: MockRetriever(ids) for name, ids in {
+        "tfidf": ["x"], "dense": ["x"], "rrf": ["x"], "weighted_rrf": ["a"]}.items()}
+    summary = evaluate_retrieval([{"query_id": "q", "text": "query"}],
+        [{"query_id": "q", "doc_id": "a", "relevance": 1}], methods, {}, tmp_path,
+        latency_sample=1, latency_repeats=2,
+        config_metadata={"data_dir": "/Users/ipad/project/data/subset_main", "index_dir": "/Users/ipad/project/indexes/subset_main"})
+    assert summary["config"]["data_dir"] == "data/subset_main"
+    assert summary["config"]["index_dir"] == "indexes/subset_main"
+    assert summary["quality"]["weighted_rrf"]["metrics"]["ndcg@5"] == 1
+    assert summary["latency"]["methods"]["weighted_rrf"]["warm"]["count"] == 2
+    with (tmp_path / "summary.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 4
+    assert rows[-1]["ndcg@5"] == "1.0"
+    assert json.loads((tmp_path / "per_query_metrics.jsonl").read_text())["methods"]["weighted_rrf"]["top_10_doc_ids"] == ["a"]
+    cases = json.loads((tmp_path / "case_analysis.json").read_text())
+    assert cases["weighted_rrf_beats_dense"][0]["query_id"] == "q"
+    assert not cases["all_failed_top10"]
+    assert "/Users/ipad/" not in (tmp_path / "summary.json").read_text()

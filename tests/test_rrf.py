@@ -73,3 +73,35 @@ def test_tuning_caches_and_evaluates_binary_metrics():
     assert report["table"][0]["ndcg@10"] == 1
     assert report["table"][1]["recall@10"] == 0
     assert report["best"]["candidate_n"] in (50, 100, 200)
+
+
+def test_weighted_scores_ranking_and_validation():
+    lists = {"tfidf": [result("a", 1), result("b", 1)],
+             "dense": [result("b", 1), result("a", 1)]}
+    fused = reciprocal_rank_fusion(lists, rrf_c=1, weights={"tfidf": .2, "dense": .8}, method_name="weighted_rrf")
+    assert [r.doc_id for r in fused] == ["b", "a"]
+    assert fused[0].score == pytest.approx(.2 / 3 + .8 / 2)
+    assert fused[1].score == pytest.approx(.2 / 2 + .8 / 3)
+    assert all(r.method == "weighted_rrf" for r in fused)
+    assert reciprocal_rank_fusion(lists, rrf_c=1, weights={"tfidf": .8, "dense": .2})[0].doc_id == "a"
+    assert reciprocal_rank_fusion(lists, rrf_c=1, weights={"tfidf": 0})[0].score == pytest.approx(1 / 2)
+    with pytest.raises(ValueError):
+        reciprocal_rank_fusion(lists, top_k=0, weights={"unused": -1})
+    sparse, dense = MockRetriever(lists["tfidf"]), MockRetriever(lists["dense"])
+    retriever = RrfRetriever(sparse, dense, rrf_c=1, weights={"tfidf": .2, "dense": .8})
+    assert retriever.method_name == "weighted_rrf"
+    assert retriever.search("q")[0].method == "weighted_rrf"
+    assert RrfRetriever(sparse, dense, weights={"tfidf": 1, "dense": 1}, name="custom").method_name == "custom"
+    with pytest.raises(ValueError):
+        RrfRetriever(sparse, dense, weights={"dense": -1})
+
+
+def test_tuning_weighted_grid():
+    sparse, dense = MockRetriever([result("a", 1)]), MockRetriever([result("b", 1)])
+    report = tune_dev([{"query_id": "q", "text": "query"}],
+                      [{"query_id": "q", "doc_id": "b", "relevance": 1}], sparse, dense)
+    assert len(report["baselines"]) == 2
+    assert len(report["grid"]) == 9
+    assert len(report["weighted_grid"]) == 24
+    assert report["best_weighted"]["weights"] == {"tfidf": .4, "dense": .6}
+    assert report["best_weighted"]["metrics"]["ndcg@10"] == 1
